@@ -12,7 +12,7 @@ Chang She's example: you want a `spam_score` (or `perplexity_score`). There are 
 
 Structurally this is the [[Generator-Evaluator Loop]] the Agent Engineering cluster describes for coding agents — a **doer** proposes, a **judge** scores, feedback selects — but the artifact under evaluation is a **data feature / labeling function**, not a code diff or a UI. The same reason the pattern exists there applies here: you don't trust a single pass, so you generate many and let an external evaluator rank them. It's hyperparameter search reframed as a doer/judge loop that agents can drive.
 
-Multiple researchers × multiple ideas × multiple variants means **massively parallel experimentation** — which is exactly the kind of workload [[LangGraph controllability and multi-agent]] (parallelization, map-reduce, sub-graphs) exists to orchestrate on the application side.
+Multiple researchers × multiple ideas × multiple variants means **massively parallel experimentation** — which is exactly the kind of workload LangGraph's multi-agent controls (parallelization, map-reduce, sub-graphs) exists to orchestrate on the application side.
 
 ## Why this is an infra requirement, not just a prompt
 
@@ -34,5 +34,4 @@ LanceDB's answer — let the agent write a small **Python UDF** and have the pla
 - [[Generator-Evaluator Loop]]
 - [[Agent Engineering Overview]]
 - [[Agent Legibility]]
-- [[LangGraph controllability and multi-agent]]
 - [[AI Data Infrastructure Overview]]

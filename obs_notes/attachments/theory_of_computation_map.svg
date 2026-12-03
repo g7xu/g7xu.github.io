@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 570" width="680" height="570" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<title>Computation theory course map</title>
+<style>.ink{stroke:#222;fill:none}.t{fill:#222;font-size:13px;font-weight:500}.s{fill:#666;font-size:11px}@media (prefers-color-scheme: dark){.ink{stroke:#ddd}.t{fill:#ddd}.s{fill:#aaa}}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ink" d="M2 1L8 5L2 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<path class="ink" d="M286 56 Q200 70 152 110" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M340 68 Q343 88 340 108" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M394 56 Q480 70 528 110" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M120 170 Q123 190 120 208" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M340 170 Q343 190 340 208" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M560 170 Q563 190 560 208" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M444 236 Q451 234 456 236" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M120 262 Q123 281 120 298" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M340 262 Q343 281 340 298" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M560 262 Q563 281 560 298" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M120 352 Q123 371 120 388" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M340 352 Q343 371 340 388" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M560 352 Q563 371 560 388" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M356 450 Q375 475 406 492" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<path class="ink" d="M544 450 Q525 475 494 492" stroke-width="1.5" stroke-linecap="round" marker-end="url(#a)"/>
+<ellipse class="ink" cx="340" cy="44" rx="62" ry="22" stroke-width="1.5"/>
+<text class="t" x="340" y="44" text-anchor="middle" dominant-baseline="central">Language</text>
+<ellipse class="ink" cx="120" cy="140" rx="102" ry="28" stroke-width="1.5"/>
+<text class="t" x="120" y="132" text-anchor="middle" dominant-baseline="central">Finite memory</text>
+<text class="s" x="120" y="150" text-anchor="middle" dominant-baseline="central">automata</text>
+<ellipse class="ink" cx="340" cy="140" rx="102" ry="28" stroke-width="1.5"/>
+<text class="t" x="340" y="132" text-anchor="middle" dominant-baseline="central">No limit</text>
+<text class="s" x="340" y="150" text-anchor="middle" dominant-baseline="central">computability</text>
+<ellipse class="ink" cx="560" cy="140" rx="102" ry="28" stroke-width="1.5"/>
+<text class="t" x="560" y="132" text-anchor="middle" dominant-baseline="central">Limited time / space</text>
+<text class="s" x="560" y="150" text-anchor="middle" dominant-baseline="central">complexity</text>
+<ellipse class="ink" cx="120" cy="236" rx="102" ry="24" stroke-width="1.5"/>
+<text class="t" x="120" y="236" text-anchor="middle" dominant-baseline="central">DFA ↔ NFA ↔ regex</text>
+<ellipse class="ink" cx="340" cy="236" rx="102" ry="24" stroke-width="1.5"/>
+<text class="t" x="340" y="236" text-anchor="middle" dominant-baseline="central">Turing machine</text>
+<ellipse class="ink" cx="560" cy="236" rx="102" ry="24" stroke-width="1.5"/>
+<text class="t" x="560" y="236" text-anchor="middle" dominant-baseline="central">TM + budget</text>
+<ellipse class="ink" cx="120" cy="326" rx="102" ry="24" stroke-width="1.5"/>
+<text class="t" x="120" y="326" text-anchor="middle" dominant-baseline="central">Regular</text>
+<ellipse class="ink" cx="340" cy="326" rx="102" ry="24" stroke-width="1.5"/>
+<text class="t" x="340" y="326" text-anchor="middle" dominant-baseline="central">Decidable</text>
+<ellipse class="ink" cx="560" cy="326" rx="102" ry="24" stroke-width="1.5"/>
+<text class="t" x="560" y="326" text-anchor="middle" dominant-baseline="central">P, NP, PSPACE</text>
+<ellipse class="ink" cx="120" cy="420" rx="102" ry="28" stroke-width="1.5"/>
+<text class="t" x="120" y="412" text-anchor="middle" dominant-baseline="central">Pumping lemma</text>
+<text class="s" x="120" y="430" text-anchor="middle" dominant-baseline="central">not regular</text>
+<ellipse class="ink" cx="340" cy="420" rx="102" ry="28" stroke-width="1.5"/>
+<text class="t" x="340" y="412" text-anchor="middle" dominant-baseline="central">Halting problem</text>
+<text class="s" x="340" y="430" text-anchor="middle" dominant-baseline="central">not decidable</text>
+<ellipse class="ink" cx="560" cy="420" rx="102" ry="28" stroke-width="1.5"/>
+<text class="t" x="560" y="412" text-anchor="middle" dominant-baseline="central">NP-complete</text>
+<text class="s" x="560" y="430" text-anchor="middle" dominant-baseline="central">probably not in P</text>
+<ellipse class="ink" cx="450" cy="520" rx="88" ry="28" stroke-width="1.5"/>
+<text class="t" x="450" y="512" text-anchor="middle" dominant-baseline="central">Reductions</text>
+<text class="s" x="450" y="530" text-anchor="middle" dominant-baseline="central">shared proof tool</text>
+</svg>
