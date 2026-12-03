@@ -70,9 +70,9 @@
 
 - [[Personal Brand Overview]] — **sub-index** for building a public figure across platforms (LinkedIn first; 小红书 / WeChat 公众号 planned). Nests the **LinkedIn** cluster: [[LinkedIn Networking]] (profile, connection requests, recruiter outreach, finding people, follow-up & engagement) plus the [[The strength of weak ties]] anchor.
 
-## Theory of Computation *(pending review - in inbox/)*
+## Theory of Computation
 
-- [[Theory of Computation Overview]] - sub-index for the theory of computation: the knowledge map, the three parts ([[Automata Overview]], [[Computability Overview]], [[Complexity Overview]]) and the techniques shared across them. Unit and technique pages are not written yet.
+- [[Theory of Computation Overview]] — **sub-index** for what machines can compute under finite memory, no limit, and limited time or space
 
 ## Computer Systems *(pending review - in inbox/)*
 
