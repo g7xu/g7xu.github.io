@@ -18,9 +18,23 @@ Given an [[Nondeterministic finite automaton (NFA)|NFA]] $N = (Q, \Sigma, \delta
 - At most $2^{\lvert Q\rvert}$ states; in practice draw only the subsets **reachable** from $q_0'$.
 - $\emptyset$ is a legal DFA state: the dead state (every path has died).
 
-## Example
+## Intuition: fingers on states
 
-$N$: states $1, 2, 3$, start $\{1\}$, accept $\{1\}$, with $1 \xrightarrow{\varepsilon} 3$. The DFA's start state is $E(\{1\}) = \{1, 3\}$, **not** $\{1\}$. Forgetting the closure at the start, or after a move, is the classic mistake.
+Instead of guessing which branch to take, put a finger on **every** state the NFA could be in. On each symbol, move every finger along every matching arrow; a finger with nowhere to go is lifted. The set of states under your fingers is the DFA state.
+
+## Example: strings ending in 01
+
+The NFA guesses where the final `01` starts: $A \xrightarrow{0,1} A$, $A \xrightarrow{0} B$, $B \xrightarrow{1} C$; start $A$, accept $C$. Build the DFA row by row from $\{A\}$, adding only sets that are reached:
+
+| DFA state | on 0 | on 1 | Accept? |
+|---|---|---|---|
+| $\{A\}$ (start) | $\{A,B\}$ | $\{A\}$ | no |
+| $\{A,B\}$ | $\{A,B\}$ ($B$ has no 0-arrow) | $\{A,C\}$ | no |
+| $\{A,C\}$ | $\{A,B\}$ | $\{A\}$ | yes: contains $C$ |
+
+Three of the $2^3 = 8$ subsets are reachable. Each has a meaning: $\{A\}$ = "did not just read a 0", $\{A,B\}$ = "just read a 0", $\{A,C\}$ = "just read 01". Trace on `1101`: $\{A\} \to \{A\} \to \{A\} \to \{A,B\} \to \{A,C\}$, which accepts.
+
+**With $\varepsilon$-moves.** States $1, 2, 3$, start $\{1\}$, accept $\{1\}$, with $1 \xrightarrow{\varepsilon} 3$. The DFA's start state is $E(\{1\}) = \{1, 3\}$, **not** $\{1\}$. Forgetting the closure at the start, or after a move, is the classic mistake.
 
 ## Proof
 
@@ -43,3 +57,5 @@ $N$: states $1, 2, 3$, start $\{1\}$, accept $\{1\}$, with $1 \xrightarrow{\vare
 - [[Regular language]]
 - [[Product construction]]
 - [[Closure properties of regular languages]]
+- [[DFA minimization]]
+- [[Kleene's theorem]]

@@ -18,6 +18,8 @@ The diagram, arrow by arrow (top to bottom):
 | --------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | DFA → [[Formal language]]         | recognizes           | a [[Deterministic finite automaton (DFA)\|DFA]] reads a string once and says yes or no; the yes-strings form its language                      |
 | NFA → Formal language             | recognizes           | an [[Nondeterministic finite automaton (NFA)\|NFA]] does the same, but says yes if **some** path accepts                                       |
+| Regex → Formal language           | describes            | a [[Regular expression\|regular expression]] builds a language from symbols with + (union), concatenation and *                                        |
+| Regex ⇄ NFA                       | Kleene's theorem     | build an NFA piece by piece from a regex; remove states from a DFA to get a regex: [[Kleene's theorem]]                                        |
 | NFA → DFA                         | subset construction  | any NFA can be turned into a DFA: [[Subset construction]]                                                                                      |
 | DFA → NFA                         | every DFA is an NFA  | a DFA is an NFA that never branches                                                                                                            |
 | DFA → Regular language            | defines              | [[Regular language\|regular]] = some DFA recognizes it                                                                                         |
@@ -32,10 +34,11 @@ The diagram, arrow by arrow (top to bottom):
 
 ### Limits of finite memory
 
-The dashed box at the bottom of the diagram; pages not written yet.
+The dashed box at the bottom of the diagram.
 
 - [[Pumping lemma and nonregularity]] — at least $P$ symbols on $P$ states ⇒ a repeated state ⇒ a loop that can be pumped; proves "not regular"
-- [[Myhill-Nerode and DFA minimization]] — the number of suffix-distinguishable classes = the minimum number of states; infinitely many ⇒ not regular
+- [[DFA minimization]] — merge states no string can tell apart; every regular language has one smallest DFA
+- [[Myhill-Nerode theorem]] — the number of suffix-distinguishable classes = the minimum number of states; infinitely many ⇒ not regular
 - [[Streaming algorithms]] — a DFA whose memory may grow slowly with the input
 - [[Communication complexity]] — cut a stream in the middle ⇒ a two-party protocol; EQUALS needs $n$ bits
 

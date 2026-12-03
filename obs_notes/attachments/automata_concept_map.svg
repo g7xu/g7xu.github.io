@@ -27,6 +27,12 @@
 <text class="s" x="348" y="309">results stay regular</text>
 <path class="ink" d="M340 386 L340 436" stroke-width="1.5" marker-end="url(#a)"/>
 <text class="s" x="348" y="416">run backwards: prove NOT regular</text>
+<path class="ink" d="M478 40 L434 40" stroke-width="1.5" marker-end="url(#a)"/>
+<text class="s" x="456" y="14" text-anchor="middle">describes</text>
+<path class="ink" d="M560 62 L560 118" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ink" d="M590 118 L590 62" stroke-width="1.5" marker-end="url(#a)"/>
+<text class="s" x="600" y="86">Kleene's</text>
+<text class="s" x="600" y="100">theorem</text>
 <!-- nodes -->
 <rect class="box" x="250" y="20" width="180" height="40" rx="8"/>
 <text class="t" x="340" y="40" text-anchor="middle" dominant-baseline="central">Formal language</text>
@@ -43,6 +49,8 @@
 <rect class="box" x="210" y="336" width="260" height="50" rx="8"/>
 <text class="t" x="340" y="354" text-anchor="middle" dominant-baseline="central">Closure properties</text>
 <text class="s" x="340" y="372" text-anchor="middle" dominant-baseline="central">complement: swap accept states</text>
+<rect class="box" x="480" y="20" width="180" height="40" rx="8"/>
+<text class="t" x="570" y="40" text-anchor="middle" dominant-baseline="central">Regular expression</text>
 <!-- limits band -->
 <rect class="band" x="20" y="440" width="640" height="115" rx="10"/>
 <text class="s" x="340" y="462" text-anchor="middle">Limits of finite memory</text>
