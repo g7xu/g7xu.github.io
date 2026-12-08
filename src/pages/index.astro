@@ -92,6 +92,16 @@ const projectSections = [
       I am currently doing Master of Computer Science at Stanford. Let's
       connect!
     </p>
+    <p class="home-hero__schedule">
+      Want to talk?{' '}
+      <a
+        href="https://calendly.com/guoxuan-xu8/30min"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        find a time here
+      </a>
+    </p>
   </section>
 
   <a
@@ -238,6 +248,15 @@ const projectSections = [
     animation-delay: 0.28s;
   }
 
+  .home-hero__schedule {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--fg-muted);
+    margin: 0.75rem 0 0;
+    animation: home-slide-right 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: 0.42s;
+  }
+
   @keyframes home-slide-right {
     from {
       opacity: 0;
@@ -301,6 +320,7 @@ const projectSections = [
   @media (prefers-reduced-motion: reduce) {
     .home-hero__lead,
     .home-hero__body,
+    .home-hero__schedule,
     .home-hero__steam,
     .home-hero__page,
     .home-scroll {
@@ -386,6 +406,11 @@ const projectSections = [
 
     .home-hero__body {
       margin-top: 3rem;
+      margin-left: 12rem;
+      max-width: 38rem;
+    }
+
+    .home-hero__schedule {
       margin-left: 12rem;
       max-width: 38rem;
     }
