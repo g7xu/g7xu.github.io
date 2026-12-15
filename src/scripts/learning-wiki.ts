@@ -1,22 +1,7 @@
 import * as d3 from 'd3';
-import { marked } from 'marked';
-import { calloutExtension } from './wiki-callouts';
-import {
-  multiColumnExtension,
-  padMultiColumnMarkers,
-} from './wiki-multi-column';
 import { upgradeBilingualSpans } from './bilingual';
-import {
-  addHeadingIds,
-  convertWikiSyntax,
-  extractGraph,
-  extractMath,
-  restoreMath,
-  type WikiNote,
-} from './wiki-parse';
-
-marked.setOptions({ breaks: true });
-marked.use({ extensions: [calloutExtension, multiColumnExtension] });
+import { encodeHash, extractGraph, type WikiNote } from './wiki-parse';
+import { renderNote } from './wiki-render';
 
 declare global {
   interface Window {
@@ -62,7 +47,6 @@ let searchQuery = '';
 // so pages can be shared. `suppressHashUpdate` guards against the feedback loop
 // where we write the hash ourselves and then react to our own `hashchange`.
 let suppressHashUpdate = false;
-const encodeHash = (id: string) => '#' + encodeURIComponent(id);
 const decodeHash = () => decodeURIComponent(location.hash.slice(1));
 
 const { edges, unresolvedIds } = extractGraph(NOTES, NOTE_BY_ID);
@@ -212,22 +196,8 @@ function openNote(id: string) {
   const note = NOTE_BY_ID.get(id);
   if (!note) return;
 
-  let processed = convertWikiSyntax(note.content, NOTE_BY_ID);
-
   noteTitle.textContent = note.id;
-
-  // 3. Pad multi-column markers
-  processed = padMultiColumnMarkers(processed);
-
-  // 4. Extract math to placeholder slots
-  const { text: markdownWithMathSlots, blocks: mathBlocks } =
-    extractMath(processed);
-
-  let html = marked.parse(markdownWithMathSlots) as string;
-  html = addHeadingIds(html);
-  html = restoreMath(html, mathBlocks);
-
-  noteBody.innerHTML = html;
+  noteBody.innerHTML = renderNote(note.content, NOTE_BY_ID);
   upgradeBilingualSpans(noteBody);
   rightPanel.classList.add('open');
 }
