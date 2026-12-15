@@ -219,7 +219,7 @@
   fill: var(--graph-accent);
 }
 
-/* Kept in sync with LABEL_FONT in learning-wiki.ts. */
+/* Kept in sync with LABEL_FONT in wiki-graph.ts. */
 .node-label {
   font-size: 10px;
   fill: var(--fg-muted);
@@ -346,6 +346,25 @@
   overflow-y: auto;
   padding: 1.25rem 1.25rem 2rem;
   outline: none;
+}
+
+.reader-message {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+.reader-retry {
+  padding: 0.35rem 0.75rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--fg);
+  cursor: pointer;
+}
+.reader-retry:hover {
+  border-color: var(--fg);
 }
 
 /* ── Markdown rendered styles ── */

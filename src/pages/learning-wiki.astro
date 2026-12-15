@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/learning-wiki.css';
-// Must stay the KaTeX release that wiki-parse.ts renders with; fonts ship with it.
+// Must stay the KaTeX release that wiki-render.ts renders with; fonts ship with it.
 import 'katex/dist/katex.min.css';
+import { buildWikiData } from '../scripts/wiki-build';
 import { loadNotes } from '../scripts/wiki-notes';
 
-const notes = loadNotes();
-const notesJson = JSON.stringify(notes);
+const data = buildWikiData(loadNotes());
+// Escaped so that no note title can close the script element.
+const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
@@ -23,7 +25,7 @@ const notesJson = JSON.stringify(notes);
       display: none;
     }
   </style>
-  {notes.length === 0 ? (
+  {data.notes.length === 0 ? (
     <div class="wiki-empty">
       <p>
         No notes found. Add Markdown files to <code>obs_notes/public/</code> to
@@ -111,9 +113,12 @@ const notesJson = JSON.stringify(notes);
     </div>
   )}
 
-  <script define:vars={{ notesJson }}>
-    window.__WIKI_NOTES__ = JSON.parse(notesJson);
-  </script>
+  <script
+    is:inline
+    type="application/json"
+    id="wiki-data"
+    set:html={dataJson}
+  />
   <script>
     import '../scripts/learning-wiki.ts';
   </script>
