@@ -124,6 +124,7 @@ test.describe('travel map', () => {
   test('a second click mid-animation still zooms out to a full view', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/travel/');
     await drillInto(page, 'United States of America');
     const countryZoom = await settledZoom(page);

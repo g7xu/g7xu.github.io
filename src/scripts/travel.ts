@@ -238,6 +238,10 @@ if (svg && backBtn) {
   // One rAF loop drives the map and the pin counter-scale together; animated
   // separately they drift apart and the pins balloon mid-zoom.
   const animateTo = (view: View, dur = 620) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      jumpTo(view);
+      return;
+    }
     cancelAnimationFrame(raf);
     target = view;
     updateFocusable();
