@@ -3,9 +3,6 @@ title: 'Be the Captain, Not the Drifter'
 excerpt: 'my reminder of the captain I want to become'
 date: '2026-04-26'
 category: 'Life'
-author:
-  name: 'Jason Xu'
-  avatar: '/images/bio-photo.png'
 draft: true
 ---
 

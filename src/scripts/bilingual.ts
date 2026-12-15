@@ -3,7 +3,8 @@
  *
  * The visible text is the span's default language and `data-alt` holds the
  * other variant; a click or Enter/Space exchanges them. Both variants are
- * plain text — the exchange replaces textContent.
+ * plain text — the exchange replaces textContent — and short enough for one
+ * line: the width animation needs inline-block, which cannot break.
  *
  * Authors write only `class` and `data-alt`; role, tabindex, title and `lang`
  * are added by upgradeBilingualSpans.
@@ -115,11 +116,5 @@ if (!root.dataset.bilingualInit) {
     toggle(span);
   });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () =>
-      upgradeBilingualSpans(),
-    );
-  } else {
-    upgradeBilingualSpans();
-  }
+  upgradeBilingualSpans();
 }

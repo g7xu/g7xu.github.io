@@ -34,7 +34,7 @@
   --link: #0f172a;
   --link-hover: #475569;
   --accent: #c2410c;
-  --accent-ink: #2f5f8f; /* quotes theme + anything that points at it */
+  --accent-ink: #2f5f8f;
   /* --fg-muted at 14% and 24% — the bilingual toggle's resting and hover mark.
      Kept off --accent so a marked phrase reads as the page holding its own
      text, not as a second accent competing with the nav indicator. */
@@ -50,7 +50,6 @@
 
   --text-base: 17px;
   --leading: 1.55;
-  --measure: 62ch;
 }
 
 /* ============================================
@@ -201,13 +200,7 @@ pre {
 
 /* ============================================
    Bilingual toggle
-   Hand-authored en/zh pairs; a click swaps the visible text with
-   data-alt (see src/scripts/bilingual.ts). Both variants are plain
-   text — the swap replaces textContent, so nested markup is lost.
-
-   inline-block is what lets the swap animate, and it costs the span
-   the ability to break across lines: keep phrases short enough to sit
-   on one.
+   Behavior and authoring rules: src/scripts/bilingual.ts.
    ============================================ */
 .bilingual {
   cursor: pointer;

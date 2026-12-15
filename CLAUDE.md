@@ -38,7 +38,7 @@ Values live in the stylesheet; these are the roles.
 - `--border` — hairlines
 - `--link` matches body text and is underlined; `--link-hover` lightens it
 - `--accent` — warm rust, used sparingly (current-page nav indicator)
-- `--text-base`, `--leading`, `--measure` — layout-load-bearing; don't retune casually
+- `--text-base`, `--leading` — layout-load-bearing; don't retune casually
 
 ### Themes
 
