@@ -111,7 +111,6 @@ body {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke; /* crisp borders at any zoom */
   cursor: default;
-  outline: none;
   pointer-events: none;
   transition: fill 0.2s ease;
 }
@@ -142,16 +141,25 @@ body {
 .lod-state .states {
   display: inline;
 }
-.state {
+.state,
+.county {
   fill: transparent; /* country fill shows through; lights up on hover */
-  stroke: #c9b291;
-  stroke-width: 0.7;
-  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  cursor: default;
-  outline: none;
   pointer-events: none;
   transition: fill 0.2s ease;
+}
+/* Neighbors share one line here, so it is wider than a stroke of the same
+   weight drawn once per region would be. */
+.state-borders,
+.county-borders {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.state-borders {
+  stroke: #c9b291;
+  stroke-width: 1.05;
 }
 .lod-country .state.has-pin {
   pointer-events: auto;
@@ -169,21 +177,16 @@ body {
 .lod-state .counties {
   display: inline;
 }
-.county {
-  fill: transparent;
+.county-borders {
   stroke: #d8c4a4;
-  stroke-width: 0.5;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  cursor: default;
-  pointer-events: none;
-  transition: fill 0.15s ease;
+  stroke-width: 0.8;
 }
 .lod-state .county.has-pin {
   pointer-events: auto;
   cursor: pointer;
 }
-.lod-state .county.has-pin:hover {
+.lod-state .county.has-pin:hover,
+.lod-state .county.has-pin:focus-visible {
   fill: rgba(239, 208, 158, 0.9);
 }
 
