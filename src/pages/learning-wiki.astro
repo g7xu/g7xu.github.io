@@ -9,7 +9,10 @@ const notes = loadNotes();
 const notesJson = JSON.stringify(notes);
 ---
 
-<BaseLayout title="Learning Wiki">
+<BaseLayout
+  title="Learning Wiki"
+  description="Jason Xu's learning wiki: linked notes on computer science, machine learning, personal finance and more."
+>
   <style is:global>
     html,
     body {
@@ -31,8 +34,26 @@ const notesJson = JSON.stringify(notes);
     <div class="wiki-shell panel-collapsed" id="wiki-shell">
       {/* .panel-collapsed / .collapsed are server-rendered so there is no
             open→close flash on load. */}
-      <button class="sidebar-toggle" id="sidebar-toggle" title="Show sidebar">
+      <button
+        type="button"
+        class="sidebar-toggle"
+        id="sidebar-toggle"
+        title="Show sidebar"
+        aria-label="Notes sidebar"
+        aria-expanded="false"
+        aria-controls="left-panel"
+      >
         ▶
+      </button>
+      <button
+        type="button"
+        class="mobile-toggle"
+        id="mobile-toggle"
+        aria-label="Browse notes"
+        aria-expanded="false"
+        aria-controls="left-panel"
+      >
+        ☰
       </button>
 
       <aside class="left-panel collapsed" id="left-panel">
@@ -41,6 +62,7 @@ const notesJson = JSON.stringify(notes);
             class="search-box"
             type="text"
             id="search"
+            aria-label="Search notes"
             placeholder="🔍  Search notes…"
           />
         </div>
@@ -48,9 +70,6 @@ const notesJson = JSON.stringify(notes);
       </aside>
 
       <div class="graph-panel" id="graph-panel">
-        <button class="mobile-toggle" id="mobile-toggle">
-          ☰
-        </button>
         <svg id="graph-svg" />
         <div class="graph-badge" id="node-count" />
         <div class="graph-hint">
@@ -66,6 +85,7 @@ const notesJson = JSON.stringify(notes);
           class="search-box"
           type="text"
           id="mobile-search"
+          aria-label="Search notes"
           placeholder="🔍  Search notes…"
         />
         <div class="mobile-note-items" id="mobile-note-items" />
@@ -74,11 +94,17 @@ const notesJson = JSON.stringify(notes);
       <aside class="right-panel" id="right-panel">
         <div class="right-panel-header">
           <span class="right-panel-title" id="note-title" />
-          <button class="close-btn" id="close-btn" title="Close">
+          <button
+            type="button"
+            class="close-btn"
+            id="close-btn"
+            title="Close"
+            aria-label="Close note"
+          >
             ✕
           </button>
         </div>
-        <div class="right-panel-content">
+        <div class="right-panel-content" tabindex="-1">
           <div class="md-body" id="note-body" />
         </div>
       </aside>

@@ -21,11 +21,10 @@ interface SimLink extends d3.SimulationLinkDatum<SimNode> {
   target: string | SimNode;
 }
 
-// ── Read notes baked into the page by Astro ──
 const NOTES: WikiNote[] = window.__WIKI_NOTES__ || [];
 
 if (NOTES.length === 0) {
-  // Nothing to render — empty state is shown by the Astro template
+  // The page shows its own empty state and has none of the elements used here.
   throw new Error('No wiki notes found');
 }
 
@@ -34,24 +33,32 @@ const NOTE_BY_ID = new Map(NOTES.map((n) => [n.id, n]));
 const noteTitle = document.getElementById('note-title')!;
 const noteBody = document.getElementById('note-body')!;
 const rightPanel = document.getElementById('right-panel')!;
+const readerScroll = rightPanel.querySelector<HTMLElement>(
+  '.right-panel-content',
+)!;
+const closeBtn = document.getElementById('close-btn')!;
+const shell = document.getElementById('wiki-shell')!;
+const leftPanel = document.getElementById('left-panel')!;
+const drawerToggle = document.getElementById('mobile-toggle')!;
 const fileTree = document.getElementById('file-tree')!;
 
-// ─────────────────────────────────────────
-// STATE
-// ─────────────────────────────────────────
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// ── State ──
 let selectedId: string | null = null;
 let searchQuery = '';
 
-// ── URL hash deep-linking ──
-// A note's id is carried in the URL hash (e.g. /learning-wiki#Machine%20Learning)
-// so pages can be shared. `suppressHashUpdate` guards against the feedback loop
-// where we write the hash ourselves and then react to our own `hashchange`.
-let suppressHashUpdate = false;
-const decodeHash = () => decodeURIComponent(location.hash.slice(1));
+/** The note id in the URL; empty when there is none or it is not valid encoding. */
+function idFromHash(): string {
+  try {
+    return decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return '';
+  }
+}
 
 const { edges, unresolvedIds } = extractGraph(NOTES, NOTE_BY_ID);
 
-// ── Adjacency map + degree, used for node sizing and hover highlighting ──
 const neighbors = new Map<string, Set<string>>();
 for (const n of NOTES) neighbors.set(n.id, new Set());
 for (const id of unresolvedIds) neighbors.set(id, new Set());
@@ -78,9 +85,7 @@ function nodeRadius(id: string): number {
   return RADIUS_BY_ID.get(id) ?? SIZE_SCALE * 8;
 }
 
-// ─────────────────────────────────────────
-// LEFT PANEL — Folder tree
-// ─────────────────────────────────────────
+// ── Folder tree ──
 interface FolderNode {
   name: string;
   path: string;
@@ -115,16 +120,21 @@ function buildFolderTree(notes: WikiNote[]): FolderNode {
 }
 
 const FOLDER_TREE = buildFolderTree(NOTES);
-const collapsedFolders = new Set<string>();
+const expandedFolders = new Set<string>();
 
-// Start with every folder collapsed.
-function collectFolderPaths(folder: FolderNode, out: Set<string>) {
-  for (const child of folder.folders.values()) {
-    out.add(child.path);
-    collectFolderPaths(child, out);
-  }
+function makeButton(className: string): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  return button;
 }
-collectFolderPaths(FOLDER_TREE, collapsedFolders);
+
+function emptyMessage(query: string): HTMLElement {
+  const message = document.createElement('p');
+  message.className = 'note-list-empty';
+  message.textContent = `No notes match “${query}”`;
+  return message;
+}
 
 /** `query` is already lower-cased; empty matches everything. */
 function noteMatches(note: WikiNote, query: string): boolean {
@@ -154,28 +164,36 @@ function renderFolder(
     const wrap = document.createElement('div');
     wrap.className = 'tree-folder';
 
-    const label = document.createElement('div');
-    label.className = 'tree-folder-label';
-    const isCollapsed = collapsedFolders.has(child.path) && !query;
-    label.textContent = `${isCollapsed ? '▸' : '▾'} ${child.name}`;
-    label.addEventListener('click', () => {
-      if (collapsedFolders.has(child.path)) collapsedFolders.delete(child.path);
-      else collapsedFolders.add(child.path);
-      buildTree();
-    });
-    wrap.appendChild(label);
+    const label = makeButton('tree-folder-label');
+    const marker = document.createElement('span');
+    marker.ariaHidden = 'true';
+    label.append(marker, child.name);
 
     const children = document.createElement('div');
-    children.className = 'tree-children' + (isCollapsed ? ' collapsed' : '');
+    children.className = 'tree-children';
     renderFolder(child, children, query);
-    wrap.appendChild(children);
+
+    const setExpanded = (expanded: boolean) => {
+      marker.textContent = expanded ? '▾ ' : '▸ ';
+      label.ariaExpanded = String(expanded);
+      children.classList.toggle('collapsed', !expanded);
+    };
+    // A search opens every folder that has a match, without remembering it.
+    setExpanded(expandedFolders.has(child.path) || query !== '');
+    label.addEventListener('click', () => {
+      const expanded = label.ariaExpanded !== 'true';
+      if (expanded) expandedFolders.add(child.path);
+      else expandedFolders.delete(child.path);
+      setExpanded(expanded);
+    });
+
+    wrap.append(label, children);
     container.appendChild(wrap);
   }
 
   for (const note of notes) {
     if (!noteMatches(note, query)) continue;
-    const item = document.createElement('div');
-    item.className = 'tree-note' + (note.id === selectedId ? ' active' : '');
+    const item = makeButton('tree-note');
     item.dataset.id = note.id;
     item.textContent = note.id;
     item.title = note.folder ? `${note.folder}/${note.id}` : note.id;
@@ -187,37 +205,34 @@ function renderFolder(
 function buildTree() {
   fileTree.replaceChildren();
   renderFolder(FOLDER_TREE, fileTree, searchQuery.toLowerCase());
+  if (!fileTree.hasChildNodes()) fileTree.append(emptyMessage(searchQuery));
+  updateTreeSelection();
 }
 
-// ─────────────────────────────────────────
-// RIGHT PANEL — Note content
-// ─────────────────────────────────────────
-function openNote(id: string) {
-  const note = NOTE_BY_ID.get(id);
-  if (!note) return;
-
-  noteTitle.textContent = note.id;
-  noteBody.innerHTML = renderNote(note.content, NOTE_BY_ID);
-  upgradeBilingualSpans(noteBody);
-  rightPanel.classList.add('open');
+// Updates the items in place: rebuilding the tree would drop keyboard focus.
+function updateTreeSelection() {
+  for (const item of fileTree.querySelectorAll<HTMLElement>('.tree-note')) {
+    const active = item.dataset.id === selectedId;
+    item.classList.toggle('active', active);
+    item.ariaCurrent = active ? 'true' : null;
+  }
 }
 
-// ── Heading navigation used by delegated wiki-link clicks ──
+// ── Reader ──
 function scrollToHeading(slug: string) {
-  const h = noteBody.querySelector(
+  const heading = noteBody.querySelector<HTMLElement>(
     `[id="${CSS.escape(slug)}"]`,
-  ) as HTMLElement | null;
-  if (!h) return;
-  const container = document.querySelector(
-    '.right-panel-content',
-  ) as HTMLElement | null;
-  if (!container) return;
+  );
+  if (!heading) return;
   const top =
-    h.getBoundingClientRect().top -
-    container.getBoundingClientRect().top +
-    container.scrollTop;
-  container.scrollTo({ top, behavior: 'smooth' });
-  highlightSection(h);
+    heading.getBoundingClientRect().top -
+    readerScroll.getBoundingClientRect().top +
+    readerScroll.scrollTop;
+  readerScroll.scrollTo({
+    top,
+    behavior: reducedMotion.matches ? 'instant' : 'smooth',
+  });
+  highlightSection(heading);
 }
 
 function highlightSection(heading: HTMLElement) {
@@ -237,80 +252,98 @@ function highlightSection(heading: HTMLElement) {
 }
 
 noteBody.addEventListener('click', (e) => {
-  const link = (e.target as HTMLElement).closest('.wiki-link:not(.unresolved)');
-  if (!link) return;
+  const link = (e.target as HTMLElement).closest<HTMLElement>(
+    '.wiki-link:not(.unresolved)',
+  );
+  // Modified clicks follow the href, which opens the note in a new tab.
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const el = link as HTMLElement;
-  const targetId = el.dataset.noteId;
-  const heading = el.dataset.heading;
+  const { noteId = selectedId, heading } = link.dataset;
+  if (!noteId) return;
 
-  if (!targetId && heading) {
-    scrollToHeading(heading);
-    return;
+  if (noteId !== selectedId || !heading) {
+    selectNote(noteId);
+    pulseNode(noteId);
   }
-  if (!targetId) return;
-
-  if (targetId === selectedId && heading) {
-    scrollToHeading(heading);
-    return;
-  }
-  selectNote(targetId);
-  pulseNode(targetId);
-  if (heading) {
-    // Heading offsets need layout of the just-assigned innerHTML.
-    requestAnimationFrame(() => scrollToHeading(heading));
-  }
+  if (heading) scrollToHeading(heading);
 });
 
-function closeNote() {
-  rightPanel.classList.remove('open');
-  selectedId = null;
-  buildTree();
-  updateGraphSelection();
-  // Drop the trailing #fragment without leaving a dangling '#' in the URL.
-  suppressHashUpdate = true;
-  history.replaceState(null, '', location.pathname + location.search);
-  suppressHashUpdate = false;
-}
+/** What had focus when the reader opened, so that closing can give it back. */
+let opener: HTMLElement | null = null;
 
-document.getElementById('close-btn')!.addEventListener('click', closeNote);
+const isRendered = (el: HTMLElement) => el.getClientRects().length > 0;
+
+function openReader() {
+  if (!rightPanel.classList.contains('open')) {
+    opener = document.activeElement as HTMLElement | null;
+    rightPanel.classList.add('open');
+  }
+  if (leftPanel.classList.contains('mobile-open')) {
+    if (leftPanel.contains(document.activeElement)) {
+      opener = drawerToggle;
+      drawerToggle.focus();
+    }
+    setDrawerOpen(false);
+  }
+  // On phones the reader replaces the list that held focus.
+  if (opener && !isRendered(opener)) closeBtn.focus();
+}
 
 function selectNote(id: string) {
+  const note = NOTE_BY_ID.get(id);
+  if (!note) return;
   selectedId = id;
-  openNote(id);
-  buildTree();
-  updateGraphSelection();
-  // Keep the URL in sync so the address bar is always a shareable link. This
-  // pushes a real history entry, enabling browser back/forward between notes.
-  const target = encodeHash(id);
-  if (location.hash !== target) {
-    suppressHashUpdate = true;
-    location.hash = target;
-    suppressHashUpdate = false;
+
+  noteTitle.textContent = id;
+  // A followed link disappears with the old note; focus stays in the reader.
+  if (noteBody.contains(document.activeElement)) readerScroll.focus();
+  noteBody.innerHTML = renderNote(note.content, NOTE_BY_ID);
+  // The renderer does not know which note it is in, so links to the note's own
+  // headings arrive without an address.
+  for (const link of noteBody.querySelectorAll('.heading-link')) {
+    link.setAttribute('href', encodeHash(id));
   }
+  upgradeBilingualSpans(noteBody);
+  openReader();
+  readerScroll.scrollTop = 0;
+
+  updateTreeSelection();
+  updateGraphSelection();
+  // Assigning the hash pushes a history entry, so back and forward step
+  // through notes.
+  if (idFromHash() !== id) location.hash = encodeHash(id);
 }
 
-/** Opens the note the URL hash names, if it is a real note that is not already open. */
-function openFromHash(pulseDelayMs = 0) {
-  const id = decodeHash();
+function closeNote() {
+  const hadFocus = rightPanel.contains(document.activeElement);
+  rightPanel.classList.remove('open');
+  if (hadFocus && opener && isRendered(opener)) opener.focus();
+  selectedId = null;
+  updateTreeSelection();
+  updateGraphSelection();
+  // Assigning an empty hash would leave a dangling '#' in the URL.
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+closeBtn.addEventListener('click', closeNote);
+
+/** Follows the URL hash; ids that name no note leave the reader as it is. */
+function openFromHash() {
+  const id = idFromHash();
   if (!id) {
     if (selectedId !== null) closeNote();
     return;
   }
   if (id === selectedId || !NOTE_BY_ID.has(id)) return;
   selectNote(id);
-  if (pulseDelayMs > 0) setTimeout(() => pulseNode(id), pulseDelayMs);
+  // Lets the entrance mostly land before moving the viewport.
+  if (finishEntrance) setTimeout(() => pulseNode(id), 700);
   else pulseNode(id);
 }
 
-// React to shared links, manual URL edits, and browser back/forward.
-window.addEventListener('hashchange', () => {
-  if (!suppressHashUpdate) openFromHash();
-});
+window.addEventListener('hashchange', openFromHash);
 
-// ─────────────────────────────────────────
-// D3 FORCE GRAPH
-// ─────────────────────────────────────────
+// ── Force graph ──
 const svg = d3.select<SVGSVGElement, unknown>('#graph-svg');
 const container = document.getElementById('graph-panel')!;
 
@@ -319,16 +352,14 @@ let nodeGroup: d3.Selection<SVGGElement, SimNode, SVGGElement, unknown>;
 let linkGroup: d3.Selection<SVGLineElement, SimLink, SVGGElement, unknown>;
 let gMain: d3.Selection<SVGGElement, unknown, HTMLElement, unknown>;
 let zoomBehavior: d3.ZoomBehavior<SVGSVGElement, unknown>;
-let hasAnimatedEntrance = false;
 let currentK = 1;
 
-// ── Dynamic labels ──
+/** Jumps the entrance animation to its end; null when it is not running. */
+let finishEntrance: (() => void) | null = null;
+
 // Labels keep a constant on-screen size: each <text> is counter-scaled by
-// 1/zoom, so zooming changes how much SPACE there is between labels, not how
-// big they render. Overlap is then resolved maps-style: hubs claim their
-// space first and a label is culled whenever its screen box would collide
-// with an already-placed one. Recomputed on every zoom and node movement, so
-// zooming in progressively reveals more labels as room opens up.
+// 1/zoom, so zooming in makes room between labels rather than enlarging them.
+// A label that would overlap one already placed is culled, hubs placing first.
 const LABEL_FONT = 10; // must match .node-label font-size in learning-wiki.css
 const LABEL_GAP = 4; // px between node edge and label top
 const LABEL_CHAR_WIDTH = LABEL_FONT * 0.62; // average glyph advance at LABEL_FONT
@@ -386,14 +417,8 @@ function updateLabels() {
 }
 
 function initGraph() {
-  // The graph panel is display:none on phones, so it measures 0×0 — running
-  // the simulation against that box is wasted work and breaks zoomToFit.
+  // Phones hide the graph panel, and a graph nobody sees is not worth settling.
   if (container.clientWidth === 0 || container.clientHeight === 0) return;
-
-  svg.selectAll('*').remove();
-
-  const W = container.clientWidth;
-  const H = container.clientHeight;
 
   zoomBehavior = d3
     .zoom<SVGSVGElement, unknown>()
@@ -426,7 +451,8 @@ function initGraph() {
   // Tuned so the graph settles into one round disc (bbox aspect ~1.03):
   // repulsion must stay GLOBAL — a distanceMax cutoff lets satellite clusters
   // drift out on long tethers — and centering strong enough to pull them
-  // back, while short strong links mesh the core.
+  // back, while short strong links mesh the core. It settles around the origin
+  // whatever the panel's size; zoomToFit does the rest.
   simulation = d3
     .forceSimulation<SimNode, SimLink>(nodes)
     .force(
@@ -438,8 +464,8 @@ function initGraph() {
         .strength(0.9),
     )
     .force('charge', d3.forceManyBody().strength(-300))
-    .force('x', d3.forceX(W / 2).strength(0.35))
-    .force('y', d3.forceY(H / 2).strength(0.35))
+    .force('x', d3.forceX(0).strength(0.35))
+    .force('y', d3.forceY(0).strength(0.35))
     .force(
       'collide',
       d3.forceCollide<SimNode>().radius((d) => nodeRadius(d.id) + 3),
@@ -464,6 +490,7 @@ function initGraph() {
       d3
         .drag<SVGGElement, SimNode>()
         .on('start', (e, d) => {
+          finishEntrance?.();
           if (!e.active) simulation.alphaTarget(0.3).restart();
           d.fx = d.x;
           d.fy = d.y;
@@ -503,22 +530,16 @@ function initGraph() {
 
   simulation.on('tick', ticked);
 
-  // Pre-settle off-screen to learn the final layout, fit the viewport to it,
-  // then (first load only) play an Obsidian-style entrance: every node starts
-  // collapsed at the centroid and springs out to its settled spot while the
-  // circles pop in and labels fade up once things land.
   simulation.stop();
   for (let i = 0; i < 300; i++) simulation.tick();
   updateGraphSelection();
-  zoomToFit(W, H);
+  updateSearchDimming();
+  zoomToFit();
+  if (reducedMotion.matches) ticked();
+  else playEntrance();
 
-  if (hasAnimatedEntrance) {
-    ticked();
-  } else {
-    hasAnimatedEntrance = true;
-    playEntrance();
-  }
-
+  // Every node starts collapsed at the centroid and springs out to its settled
+  // spot while the circles pop in; the labels fade up once things land.
   function playEntrance() {
     const final = nodes.map((n) => ({ x: n.x!, y: n.y! }));
     const cx = final.reduce((a, p) => a + p.x, 0) / final.length;
@@ -528,11 +549,8 @@ function initGraph() {
       y: cy + (Math.random() - 0.5) * 30,
     }));
 
-    // Hold the labels back until the nodes have landed, then fade them up.
-    const settledLabelOpacity = labelOpacityAt(d3.zoomTransform(svg.node()!).k);
     svg.style('--label-opacity', '0');
 
-    // Pop the circles in from r=0 with a slight overshoot, lightly staggered.
     nodeGroup
       .select<SVGCircleElement>('circle')
       .attr('r', 0)
@@ -542,36 +560,50 @@ function initGraph() {
       .ease(d3.easeBackOut)
       .attr('r', (d) => nodeRadius(d.id));
 
-    // Render the collapsed start state, then ease every node out to its
-    // settled position; ticked() drags the links along each frame.
-    nodes.forEach((n, i) => {
-      n.x = start[i].x;
-      n.y = start[i].y;
-    });
-    ticked();
+    const placeNodes = (progress: number) => {
+      nodes.forEach((n, i) => {
+        n.x = start[i].x + (final[i].x - start[i].x) * progress;
+        n.y = start[i].y + (final[i].y - start[i].y) * progress;
+      });
+      ticked();
+    };
+    finishEntrance = () => {
+      finishEntrance = null;
+      placeNodes(1);
+      svg.style('--label-opacity', String(labelOpacityAt(currentK)));
+    };
 
     const duration = 900;
     let t0: number | null = null;
     function frame(now: number) {
-      if (t0 === null) t0 = now;
-      const t = Math.min(1, (now - t0) / duration);
-      const e = d3.easeCubicOut(t);
-      nodes.forEach((n, i) => {
-        n.x = start[i].x + (final[i].x - start[i].x) * e;
-        n.y = start[i].y + (final[i].y - start[i].y) * e;
-      });
-      ticked();
-      if (t < 1) {
-        requestAnimationFrame(frame);
-      } else {
-        svg.style('--label-opacity', String(settledLabelOpacity));
+      if (!finishEntrance) return;
+      t0 ??= now;
+      const t = (now - t0) / duration;
+      if (t >= 1) {
+        finishEntrance();
+        return;
       }
+      placeNodes(d3.easeCubicOut(t));
+      requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
 }
 
-function zoomToFit(W: number, H: number) {
+/** Moves the viewport, with a transition when `duration` is above zero. */
+function moveViewport(transform: d3.ZoomTransform, duration: number) {
+  if (duration > 0 && !reducedMotion.matches) {
+    svg.transition().duration(duration).call(zoomBehavior.transform, transform);
+  } else {
+    svg.interrupt().call(zoomBehavior.transform, transform);
+  }
+}
+
+/** Fits the whole graph to the panel's current size. */
+function zoomToFit(duration = 0) {
+  finishEntrance?.();
+  const W = container.clientWidth;
+  const H = container.clientHeight;
   const nodes = simulation.nodes();
   if (nodes.length === 0) return;
   const pad = 70;
@@ -590,14 +622,9 @@ function zoomToFit(W: number, H: number) {
   const scale = Math.min(1.1, W / w, H / h);
   const tx = W / 2 - (scale * (minX + maxX)) / 2;
   const ty = H / 2 - (scale * (minY + maxY)) / 2;
-  svg.call(
-    zoomBehavior.transform,
-    d3.zoomIdentity.translate(tx, ty).scale(scale),
-  );
+  moveViewport(d3.zoomIdentity.translate(tx, ty).scale(scale), duration);
 }
 
-// ── Hover highlighting: light up the hovered node, its neighbors and the
-//    links between them; fade everything else (Obsidian-style) ──
 function highlightNeighborhood(id: string) {
   if (!nodeGroup) return;
   const hood = neighbors.get(id) ?? new Set<string>();
@@ -623,12 +650,18 @@ function updateGraphSelection() {
   nodeGroup.classed('selected', (d) => d.id === selectedId);
 }
 
+function updateSearchDimming() {
+  if (!nodeGroup) return;
+  const q = searchQuery.toLowerCase();
+  nodeGroup.classed('search-dim', (d) => !noteMatches(d, q));
+}
+
 // Centers the viewport on the node at 1.4x before ringing it.
 function pulseNode(id: string) {
-  if (!nodeGroup || !gMain) return;
+  if (!nodeGroup) return;
+  finishEntrance?.();
 
-  const simNodes = simulation.nodes();
-  const target = simNodes.find((n) => n.id === id);
+  const target = simulation.nodes().find((n) => n.id === id);
   if (!target) return;
 
   const W = container.clientWidth;
@@ -637,13 +670,8 @@ function pulseNode(id: string) {
   const tx = W / 2 - target.x! * scale;
   const ty = H / 2 - target.y! * scale;
 
-  svg
-    .transition()
-    .duration(500)
-    .call(
-      zoomBehavior.transform,
-      d3.zoomIdentity.translate(tx, ty).scale(scale),
-    );
+  moveViewport(d3.zoomIdentity.translate(tx, ty).scale(scale), 500);
+  if (reducedMotion.matches) return;
 
   const r = nodeRadius(id);
   const pulse = gMain
@@ -664,39 +692,31 @@ function pulseNode(id: string) {
     .remove();
 }
 
-// ─────────────────────────────────────────
-// SEARCH
-// ─────────────────────────────────────────
+// ── Search ──
 const searchInput = document.getElementById('search') as HTMLInputElement;
 searchInput.addEventListener('input', () => {
   searchQuery = searchInput.value.trim();
   buildTree();
-
-  if (!nodeGroup) return;
-  const q = searchQuery.toLowerCase();
-  nodeGroup.classed('search-dim', (d) => !noteMatches(d, q));
+  updateSearchDimming();
 });
 
-// ─────────────────────────────────────────
-// MOBILE NOTE LIST
-// ─────────────────────────────────────────
-// The phone-width replacement for the folder tree + graph: a flat list of
-// every note, grouped under folder headings, filtered by its own search box.
-const mobileItems = document.getElementById('mobile-note-items');
+// ── Phone note list ──
+// Stands in for the folder tree and the graph, with a search box of its own.
+const mobileItems = document.getElementById('mobile-note-items')!;
 const mobileSearch = document.getElementById(
   'mobile-search',
-) as HTMLInputElement | null;
+) as HTMLInputElement;
 
 function buildMobileList() {
-  if (!mobileItems) return;
-  const q = (mobileSearch?.value ?? '').trim().toLowerCase();
+  const query = mobileSearch.value.trim();
+  const q = query.toLowerCase();
   mobileItems.replaceChildren();
   const sorted = [...NOTES].sort(
     (a, b) => a.folder.localeCompare(b.folder) || a.id.localeCompare(b.id),
   );
   let lastFolder: string | null = null;
   for (const note of sorted) {
-    if (q && !note.id.toLowerCase().includes(q)) continue;
+    if (!noteMatches(note, q)) continue;
     if (note.folder !== lastFolder) {
       lastFolder = note.folder;
       if (note.folder) {
@@ -706,61 +726,58 @@ function buildMobileList() {
         mobileItems.appendChild(heading);
       }
     }
-    const item = document.createElement('div');
-    item.className = 'mobile-note-item';
+    const item = makeButton('mobile-note-item');
     item.textContent = note.id;
     item.addEventListener('click', () => selectNote(note.id));
     mobileItems.appendChild(item);
   }
+  if (!mobileItems.hasChildNodes()) mobileItems.append(emptyMessage(query));
 }
 
-mobileSearch?.addEventListener('input', buildMobileList);
+mobileSearch.addEventListener('input', buildMobileList);
 buildMobileList();
 
-// ─────────────────────────────────────────
-// SIDEBAR TOGGLES (desktop collapse + phone drawer)
-// ─────────────────────────────────────────
-const shell = document.getElementById('wiki-shell')!;
-const leftPanel = document.getElementById('left-panel')!;
-const toggleBtn = document.getElementById('sidebar-toggle')!;
+// ── Left panel toggles ──
+// The tree is a collapsible column on wide screens and a drawer over the graph
+// on medium ones. Each has its own button and its own state.
+function setDrawerOpen(open: boolean) {
+  leftPanel.classList.toggle('mobile-open', open);
+  drawerToggle.ariaExpanded = String(open);
+}
 
-document.getElementById('mobile-toggle')!.addEventListener('click', () => {
-  leftPanel.classList.toggle('mobile-open');
+drawerToggle.addEventListener('click', () => {
+  setDrawerOpen(!leftPanel.classList.contains('mobile-open'));
 });
+
+const sidebarToggle = document.getElementById('sidebar-toggle')!;
 
 // Must agree with the server-rendered .collapsed markup in learning-wiki.astro.
 let sidebarOpen = false;
 
-toggleBtn.addEventListener('click', () => {
+sidebarToggle.addEventListener('click', () => {
   sidebarOpen = !sidebarOpen;
   leftPanel.classList.toggle('collapsed', !sidebarOpen);
   shell.classList.toggle('panel-collapsed', !sidebarOpen);
-  toggleBtn.textContent = sidebarOpen ? '◀' : '▶';
-  toggleBtn.title = sidebarOpen ? 'Hide sidebar' : 'Show sidebar';
-  // Reheat once the 0.22s panel-width transition finishes so the centering
-  // forces re-fit the new width.
-  setTimeout(() => {
-    if (simulation) simulation.alphaTarget(0.05).restart();
-  }, 250);
+  sidebarToggle.textContent = sidebarOpen ? '◀' : '▶';
+  sidebarToggle.title = sidebarOpen ? 'Hide sidebar' : 'Show sidebar';
+  sidebarToggle.ariaExpanded = String(sidebarOpen);
+  // Waits out the panel's 0.22s width transition.
+  setTimeout(resizeGraph, 250);
 });
 
-// ─────────────────────────────────────────
-// INIT
-// ─────────────────────────────────────────
+// ── Start ──
 buildTree();
 initGraph();
+openFromHash();
 
-// Open the page named in the URL hash, if any (shared deep-link). pulseNode
-// reads live node positions, so it waits out most of the entrance ease first.
-openFromHash(700);
+/** Refits the graph, or draws it if the panel was hidden until now. */
+function resizeGraph() {
+  if (!nodeGroup) initGraph();
+  else if (container.clientWidth > 0) zoomToFit(300);
+}
 
-// A resize drag fires dozens of events; rebuilding the graph (300 settle
-// ticks) on each one would freeze the page, so wait for the size to hold.
 let resizeTimer = 0;
 window.addEventListener('resize', () => {
   window.clearTimeout(resizeTimer);
-  resizeTimer = window.setTimeout(() => {
-    if (simulation) simulation.stop();
-    initGraph();
-  }, 150);
+  resizeTimer = window.setTimeout(resizeGraph, 150);
 });
