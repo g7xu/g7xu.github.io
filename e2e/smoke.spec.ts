@@ -35,6 +35,13 @@ test.describe('home', () => {
   });
 });
 
+test('the 404 page leads back into the site', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.locator('h1')).toHaveText('Page not found');
+  await page.locator('main').getByRole('link', { name: 'blog' }).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+});
+
 test('blog lists its posts', async ({ page }) => {
   await page.goto('/blog/');
   await expect(page.locator('.blog-list__item').first()).toBeVisible();
@@ -65,11 +72,4 @@ test('travel draws the map', async ({ page }) => {
 test('quotes fills the cloud', async ({ page }) => {
   await page.goto('/quotes/');
   await expect(page.locator('#qc-world figure').first()).toBeAttached();
-});
-
-test('the 404 page leads back into the site', async ({ page }) => {
-  await page.goto('/404.html');
-  await expect(page.locator('h1')).toHaveText('Page not found');
-  await page.locator('main').getByRole('link', { name: 'blog' }).click();
-  await expect(page).toHaveURL(/\/blog\/$/);
 });
