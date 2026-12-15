@@ -1,10 +1,15 @@
 /* Quote Cloud — full-window, zoomable/pannable typographic cloud.
    Tokens come from global.css (--fg, --fg-muted, --accent, --border, --bg). */
 
-/* Stage fills the window; top is overwritten at runtime with the live navbar height. */
+:root {
+  --qc-hint-height: 36px;
+}
+
+/* Stage fills the window above the hint line; top is overwritten at runtime
+   with the live navbar height. */
 #qc-stage {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--qc-hint-height);
   overflow: hidden;
   cursor: grab;
   touch-action: none;
@@ -95,6 +100,18 @@ body.qc-reduce .quote {
   visibility: hidden;
   left: -99999px;
   top: 0;
+}
+
+/* Sits in the strip the stage leaves free; the right padding clears .qc-zoom-ui. */
+.qc-hint {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--qc-hint-height);
+  margin: 0;
+  padding: 0 72px 0 16px;
+  font-size: 0.8rem;
+  line-height: var(--qc-hint-height);
+  color: var(--fg-muted);
 }
 
 .qc-zoom-ui {

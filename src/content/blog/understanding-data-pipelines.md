@@ -3,9 +3,6 @@ title: 'Understanding Data Pipelines: A Visual Guide'
 excerpt: 'Data pipelines are everywhere but rarely explained clearly. This post breaks down the core concepts — ingestion, transformation, and serving — with examples from real projects.'
 date: '2026-02-10'
 category: 'Data'
-author:
-  name: 'Jason Xu'
-  avatar: '/images/bio-photo.png'
 draft: true
 ---
 

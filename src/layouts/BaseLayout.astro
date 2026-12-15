@@ -4,6 +4,7 @@ import { headerSwarm, pageSwarm } from '../data/swarm';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import StructuredData from '../components/StructuredData.astro';
+import manropeLatin from '../assets/fonts/manrope/latin.woff2?url';
 import '../styles/global.css';
 import '../styles/navbar.css';
 
@@ -67,12 +68,12 @@ const pageTitle =
     <link rel="icon" type="image/png" href={author.favicon} />
     <link rel="apple-touch-icon" href={author.favicon} />
 
-    <!-- Manrope: body & headings -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      rel="preload"
+      href={manropeLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
 
     <meta property="og:type" content="website" />

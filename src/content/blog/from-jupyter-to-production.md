@@ -3,9 +3,6 @@ title: 'From Jupyter Notebook to Production: What Nobody Tells You'
 excerpt: "The journey from a working notebook to a deployed data product involves more than wrapping code in a function. Here's what I learned the hard way."
 date: '2026-01-28'
 category: 'Engineering'
-author:
-  name: 'Jason Xu'
-  avatar: '/images/bio-photo.png'
 draft: true
 ---
 
