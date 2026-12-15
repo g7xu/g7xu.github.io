@@ -1,3 +1,4 @@
+import katex from 'katex';
 import { Marked } from 'marked';
 import { calloutExtension } from './wiki-callouts';
 import {
@@ -9,13 +10,28 @@ import {
   convertWikiSyntax,
   extractMath,
   maskCode,
-  restoreMath,
+  MATH_SLOT_RE,
+  type ExtractedMath,
 } from './wiki-parse';
 
 const markdown = new Marked({
   breaks: true,
   extensions: [calloutExtension, multiColumnExtension],
 });
+
+function restoreMath(html: string, blocks: ExtractedMath[]): string {
+  return html.replace(MATH_SLOT_RE, (_, i: string) => {
+    const { display, tex } = blocks[Number(i)];
+    try {
+      return katex.renderToString(tex, {
+        displayMode: display,
+        throwOnError: false,
+      });
+    } catch {
+      return `<span class="math-error">${tex}</span>`;
+    }
+  });
+}
 
 /**
  * Renders one Obsidian note to HTML. `notes` decides which wiki links resolve.

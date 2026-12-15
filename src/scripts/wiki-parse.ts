@@ -1,8 +1,7 @@
 // Pure text transforms for the Obsidian vault. Keep this file free of relative
 // imports: scripts/check-wiki.mjs loads it with plain Node, which cannot
-// resolve the extensionless paths the rest of src/ uses.
-
-import katex from 'katex';
+// resolve the extensionless paths the rest of src/ uses. The browser loads it
+// too, for the hash helpers, so it stays free of packages as well.
 
 export interface WikiNote {
   id: string;
@@ -21,12 +20,21 @@ type NoteLookup = { has(id: string): boolean };
 /** The URL fragment that opens a note. */
 export const encodeHash = (id: string) => '#' + encodeURIComponent(id);
 
+/** Empty when the hash is empty or is not valid encoding. */
+export function idFromHash(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
 // Extracted code and math leave numbered slots behind, delimited by
 // private-use characters that notes never contain and marked passes through.
 const SLOT_OPEN = '';
 const SLOT_CLOSE = '';
 const CODE_SLOT_RE = /C(\d+)/g;
-const MATH_SLOT_RE = /M(\d+)/g;
+export const MATH_SLOT_RE = /M(\d+)/g;
 
 // Fences may sit inside lists and callouts, and an unclosed fence runs to the
 // end of the note. Inline spans stay on one line so that a stray backtick
@@ -188,20 +196,6 @@ export function extractMath(src: string): {
     .replace(/\$\$([\s\S]+?)\$\$/g, slot(true))
     .replace(/(?<!\$)\$(?!\$)([^\n$]+?)(?<!\$)\$(?!\$)/g, slot(false));
   return { text, blocks };
-}
-
-export function restoreMath(html: string, blocks: ExtractedMath[]): string {
-  return html.replace(MATH_SLOT_RE, (_, i: string) => {
-    const { display, tex } = blocks[Number(i)];
-    try {
-      return katex.renderToString(tex, {
-        displayMode: display,
-        throwOnError: false,
-      });
-    } catch {
-      return `<span class="math-error">${tex}</span>`;
-    }
-  });
 }
 
 /** `$` is escaped too, or extractMath would pair it up inside the attribute. */

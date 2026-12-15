@@ -114,6 +114,12 @@ describe('multi-column regions', () => {
   });
 });
 
+it('renders inline and display math', () => {
+  const html = render('$x$', '', '$$y$$');
+  expect(html.match(/class="katex"/g)).toHaveLength(2);
+  expect(html.match(/katex-display/g)).toHaveLength(1);
+});
+
 it('renders math without touching its separators', () => {
   const html = render('$$\\begin{matrix} a & b \\\\ c & d \\end{matrix}$$');
   expect(html).toContain('katex-display');
