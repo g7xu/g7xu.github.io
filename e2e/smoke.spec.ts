@@ -40,19 +40,6 @@ test('blog lists its posts', async ({ page }) => {
   await expect(page.locator('.blog-list__item').first()).toBeVisible();
 });
 
-/** The id of the first published note whose HTML matches. */
-async function findNote(
-  page: import('@playwright/test').Page,
-  pattern: RegExp,
-): Promise<string> {
-  const data = await page.locator('#wiki-data').textContent();
-  for (const { id, file } of JSON.parse(data!).notes) {
-    const note = await page.request.get(`/learning-wiki/notes/${file}.html`);
-    if (pattern.test(await note.text())) return id;
-  }
-  throw new Error(`No note matches ${pattern}`);
-}
-
 test('learning wiki draws the graph and opens a note', async ({ page }) => {
   await page.goto('/learning-wiki/');
   await expect(page.locator('#graph-svg circle').first()).toBeAttached();
@@ -65,6 +52,19 @@ test('learning wiki draws the graph and opens a note', async ({ page }) => {
   await expect(page.locator('#note-title')).toHaveText(id);
   await expect(page.locator('#note-body')).not.toBeEmpty();
 });
+
+/** The id of the first published note whose HTML matches. */
+async function findNote(
+  page: import('@playwright/test').Page,
+  pattern: RegExp,
+): Promise<string> {
+  const data = await page.locator('#wiki-data').textContent();
+  for (const { id, file } of JSON.parse(data!).notes) {
+    const note = await page.request.get(`/learning-wiki/notes/${file}.html`);
+    if (pattern.test(await note.text())) return id;
+  }
+  throw new Error(`No note matches ${pattern}`);
+}
 
 test.describe('learning wiki', () => {
   type Page = import('@playwright/test').Page;
