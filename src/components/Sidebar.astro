@@ -35,15 +35,16 @@ import { socialIcon } from '../data/socialIcons';
   <nav class="sidebar-links" aria-label="Social links">
     {author.links.map((link) =>
       link.url.startsWith('mailto:') ? (
-        <a
-          href="#"
+        // "text": the swarm draws a frame around buttons, and this one has none.
+        <button
+          type="button"
           class="sidebar-link copy-email"
           data-email={link.url.replace('mailto:', '')}
-          role="button"
+          data-swarm="text"
         >
           <span class="sidebar-link__icon" set:html={socialIcon(link.icon)} />
           <span>{link.label}</span>
-        </a>
+        </button>
       ) : (
         <a
           href={link.url}
