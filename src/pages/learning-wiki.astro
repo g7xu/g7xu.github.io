@@ -1,40 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/learning-wiki.css';
-// Same KaTeX release as the renderer in learning-wiki.ts; fonts ship with it.
+// Must stay the KaTeX release that wiki-parse.ts renders with; fonts ship with it.
 import 'katex/dist/katex.min.css';
-import fs from 'node:fs';
-import path from 'node:path';
+import { loadNotes } from '../scripts/wiki-notes';
 
-interface WikiNote {
-  id: string;
-  folder: string;
-  content: string;
-}
-
-let notes: WikiNote[] = [];
-
-function walkMarkdown(root: string, dir: string, collected: WikiNote[]) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      walkMarkdown(root, full, collected);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
-      const rel = path.relative(root, full);
-      const folder = path.dirname(rel).split(path.sep).join('/');
-      collected.push({
-        id: entry.name.replace(/\.md$/, ''),
-        folder: folder === '.' ? '' : folder,
-        content: fs.readFileSync(full, 'utf-8'),
-      });
-    }
-  }
-}
-
-// Every .md under obs_notes/public/ is inlined into the page at build time.
-const publicDir = path.resolve('obs_notes/public');
-walkMarkdown(publicDir, publicDir, notes);
-
+const notes = loadNotes();
 const notesJson = JSON.stringify(notes);
 ---
 
