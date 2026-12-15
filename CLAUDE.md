@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-An **Astro** static site at [g7xu.github.io](https://g7xu.github.io). File layout, install, and the command list live in `README.md`; this file holds only what the code does not say for itself.
+An **Astro** static site at [g7xu.dev](https://g7xu.dev). File layout, install, and the command list live in `README.md`; this file holds only what the code does not say for itself.
 
 ## Commands
 

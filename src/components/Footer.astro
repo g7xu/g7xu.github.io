@@ -25,12 +25,11 @@ const year = new Date().getFullYear();
       ))}
     </nav>
     <p class="site-footer__colophon">
-      &copy; {year}
-      {author.name}. Built with
+      &copy; {year} {author.name}. Built with{' '}
       <a href="https://astro.build" target="_blank" rel="noopener noreferrer">
         Astro
       </a>{' '}
-      /
+      /{' '}
       <a
         href="https://pages.github.com"
         target="_blank"
@@ -38,7 +37,7 @@ const year = new Date().getFullYear();
       >
         GitHub Pages
       </a>{' '}
-      /
+      /{' '}
       <a
         href="https://www.flaticon.com/free-icons/goat"
         target="_blank"
@@ -102,7 +101,6 @@ const year = new Date().getFullYear();
     margin: 0;
     font-size: 0.85rem;
     color: var(--fg-muted);
-    opacity: 0.85;
     line-height: 1.5;
   }
 

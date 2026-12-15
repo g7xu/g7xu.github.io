@@ -1,8 +1,8 @@
 # Personal Website
 
-An Astro static site featuring data-driven content management and modern styling.
+Jason Xu's personal site: projects, writing, quotes, a coffee map, and a learning wiki. Built with Astro.
 
-**Live Site:** [g7xu.github.io](https://g7xu.github.io)
+**Live Site:** [g7xu.dev](https://g7xu.dev)
 
 ## Quick Start
 
@@ -37,7 +37,7 @@ CI runs these before build — a locally-passing `npm run build` can still fail 
 
 ```bash
 npm run format:check   # prettier
-npm run lint           # eslint
+npm run lint           # eslint + design rules
 npm run check          # astro check (types)
 npm test               # vitest (wiki parsing)
 npm run test:e2e       # playwright page smoke tests; PR checks only, needs a build first
@@ -66,24 +66,8 @@ A husky pre-commit hook runs `lint-staged` (eslint + prettier on staged files).
 
 ## Adding Content
 
-See `CLAUDE.md` (Adding Content) for the current schemas — data shapes live there
-so they're documented once. Short version:
-
-- **Blog post:** `.md` in `src/content/blog/`; schema in `src/content.config.ts`.
-- **Project:** entry in `allProjects` in `src/data/projects.ts`.
-- **Quote:** entry in `src/data/quotes.ts`; the `/quotes/` cloud auto-fits any count.
-- **Coffee shop:** entry in `src/data/coffeeShops.ts` + photos per
-  `src/assets/travel/README.md`.
+See "Adding Content" in `CLAUDE.md`.
 
 ## Deployment
 
 Automatic deployment to GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`) on push to `master`.
-
-### Branch Strategy
-
-- `master` — production, auto-deployed
-- short-lived `feature/*` and `fix/*` branches for everything else
-
----
-
-_Built with Astro_
