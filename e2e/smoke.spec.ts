@@ -40,33 +40,6 @@ test('blog lists its posts', async ({ page }) => {
   await expect(page.locator('.blog-list__item').first()).toBeVisible();
 });
 
-test('learning wiki draws the graph and opens a note', async ({ page }) => {
-  await page.goto('/learning-wiki/');
-  await expect(page.locator('#graph-svg circle').first()).toBeAttached();
-
-  const id = await page.evaluate(() => {
-    const notes = window.__WIKI_NOTES__;
-    const withImage = notes.find((n) => /!\[\[[^\]]+\.svg/.test(n.content));
-    return (withImage ?? notes[0]).id;
-  });
-  await page.evaluate((noteId) => {
-    location.hash = encodeURIComponent(noteId);
-  }, id);
-
-  await expect(page.locator('#note-title')).toHaveText(id);
-  await expect(page.locator('#note-body')).not.toBeEmpty();
-});
-
-test('travel draws the map', async ({ page }) => {
-  await page.goto('/travel/');
-  await expect(page.locator('#us-map path').first()).toBeAttached();
-});
-
-test('quotes fills the cloud', async ({ page }) => {
-  await page.goto('/quotes/');
-  await expect(page.locator('#qc-world figure').first()).toBeAttached();
-});
-
 test.describe('blog filters', () => {
   test('every filter in the sidebar leads to at least one post', async ({
     page,
@@ -95,6 +68,33 @@ test.describe('blog filters', () => {
     await page.locator('#blog-empty a').click();
     await expect(page.locator('.blog-list__item').first()).toBeVisible();
   });
+});
+
+test('learning wiki draws the graph and opens a note', async ({ page }) => {
+  await page.goto('/learning-wiki/');
+  await expect(page.locator('#graph-svg circle').first()).toBeAttached();
+
+  const id = await page.evaluate(() => {
+    const notes = window.__WIKI_NOTES__;
+    const withImage = notes.find((n) => /!\[\[[^\]]+\.svg/.test(n.content));
+    return (withImage ?? notes[0]).id;
+  });
+  await page.evaluate((noteId) => {
+    location.hash = encodeURIComponent(noteId);
+  }, id);
+
+  await expect(page.locator('#note-title')).toHaveText(id);
+  await expect(page.locator('#note-body')).not.toBeEmpty();
+});
+
+test('travel draws the map', async ({ page }) => {
+  await page.goto('/travel/');
+  await expect(page.locator('#us-map path').first()).toBeAttached();
+});
+
+test('quotes fills the cloud', async ({ page }) => {
+  await page.goto('/quotes/');
+  await expect(page.locator('#qc-world figure').first()).toBeAttached();
 });
 
 test('quotes render with fallback fonts and re-pack once the real ones arrive', async ({
