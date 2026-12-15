@@ -66,3 +66,33 @@ test('quotes fills the cloud', async ({ page }) => {
   await page.goto('/quotes/');
   await expect(page.locator('#qc-world figure').first()).toBeAttached();
 });
+
+test.describe('blog filters', () => {
+  test('every filter in the sidebar leads to at least one post', async ({
+    page,
+  }) => {
+    await page.goto('/blog/');
+    const hrefs = await page
+      .locator('[data-filter-format], [data-filter-category]')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+    expect(hrefs.length).toBeGreaterThan(0);
+
+    for (const href of hrefs) {
+      await page.goto(href);
+      await expect(
+        page.locator('.blog-list__item').filter({ visible: true }),
+      ).not.toHaveCount(0);
+      await expect(page.locator('#blog-empty')).toBeHidden();
+    }
+  });
+
+  test('a filter that matches nothing says so and links back', async ({
+    page,
+  }) => {
+    await page.goto('/blog/?category=no-such-topic');
+    await expect(page.locator('#blog-empty')).toBeVisible();
+    await expect(page.locator('#blog-grid')).toBeHidden();
+    await page.locator('#blog-empty a').click();
+    await expect(page.locator('.blog-list__item').first()).toBeVisible();
+  });
+});

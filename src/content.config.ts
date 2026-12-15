@@ -12,7 +12,7 @@ const blog = defineCollection({
     excerpt: z.string().optional(),
     /** Essays are long-form; notes keep lightweight writing first-class. */
     format: z.enum(['essay', 'note']).default('essay'),
-    date: z.string(),
+    date: z.iso.date(),
     category: z.string(),
     coverImage: z.string().optional(),
     author: z
