@@ -96,3 +96,30 @@ test.describe('blog filters', () => {
     await expect(page.locator('.blog-list__item').first()).toBeVisible();
   });
 });
+
+test('quotes render with fallback fonts and re-pack once the real ones arrive', async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/css',
+      headers: { 'access-control-allow-origin': '*' },
+      body: `@font-face { font-family: 'Lora'; src: url('https://fonts.gstatic.com/stalled.woff2'); }`,
+    }),
+  );
+  await page.route('https://fonts.gstatic.com/**', async (route) => {
+    await released;
+    await route.abort();
+  });
+
+  await page.goto('/quotes/', { waitUntil: 'domcontentloaded' });
+  const first = page.locator('#qc-world figure').first();
+  await expect(first).toBeVisible();
+
+  await first.evaluate((el) => el.setAttribute('data-first-pack', ''));
+  release();
+  await expect(page.locator('[data-first-pack]')).toHaveCount(0);
+  await expect(page.locator('#qc-world figure').first()).toBeVisible();
+});
