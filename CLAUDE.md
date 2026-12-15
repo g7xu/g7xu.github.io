@@ -95,7 +95,7 @@ category: 'Tools'
 - Keep phrases short enough for one line; the span is `inline-block` so it cannot break across lines.
 - Avoid `$` inside wiki-note spans; the wiki's math extractor claims it.
 
-**New project:** add an entry to `allProjects` in `src/data/projects.ts` (shape documented there). Images go in `public/images/`.
+**New project:** add an entry to `allProjects` in `src/data/projects.ts` (shape documented there). Images go in `src/assets/projects/` and are optimized at build time.
 
 **New quote:** edit `src/data/quotes.ts`. **Always ask Jason for the `weight` (1–5) before adding the entry — never pick one silently.** Weight is the only knob on a quote; its semantics are documented on the `Quote` interface.
 

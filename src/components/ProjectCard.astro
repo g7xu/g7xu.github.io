@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import type { Project } from '../data/projects';
 
 interface Props {
@@ -7,13 +9,41 @@ interface Props {
 
 const { project } = Astro.props;
 const primaryUrl = project.websiteUrl || project.githubUrl;
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/projects/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+const image =
+  project.image && images[`/src/assets/projects/${project.image}`]?.default;
+if (project.image && !image) {
+  throw new Error(`No src/assets/projects/${project.image} (${project.title})`);
+}
 ---
 
-<div class="project-item" data-url={primaryUrl} role="button" tabindex="0">
-  {project.imageUrl && (
-    <img src={project.imageUrl} alt={project.title} loading="lazy" />
+<div class="project-item">
+  {image && (
+    // 2x the image's box: 180px high (projects.css) and about 320px wide.
+    <Image
+      src={image}
+      alt={project.title}
+      width={640}
+      height={360}
+      fit="contain"
+      format="webp"
+      loading="lazy"
+    />
   )}
-  <h3>{project.title}</h3>
+  <h3>
+    <a
+      class="project-item__link"
+      href={primaryUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {project.title}
+    </a>
+  </h3>
   <p class="description">{project.description}</p>
   <div class="project-links">
     <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
