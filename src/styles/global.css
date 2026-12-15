@@ -55,19 +55,16 @@
 
 /* ============================================
    Per-page navbar themes — set via <body data-theme="…">.
-   A theme block overrides the --nav-* group; the navbar's surface and
-   pill rules read those (its link text also reads --fg/--fg-muted/--accent),
-   so the bar adopts each page's palette. Adding a theme = one block +
-   `theme="…"` on BaseLayout.
+   See CLAUDE.md → Themes.
    ============================================ */
 :root,
 [data-theme='workshop'] {
-  --nav-bg: var(--bg); /* #f8fafc slate */
-  --nav-fg: var(--fg); /* #0f172a */
-  --nav-muted: var(--fg-muted); /* #64748b */
-  --nav-accent: var(--accent); /* #c2410c rust */
-  --nav-accent-soft: rgba(194, 65, 12, 0.12);
-  --nav-border: var(--border); /* hairline */
+  --nav-bg: var(--bg);
+  --nav-fg: var(--fg);
+  --nav-muted: var(--fg-muted);
+  --nav-accent: var(--accent);
+  --nav-accent-soft: rgba(194, 65, 12, 0.06);
+  --nav-border: var(--border);
 }
 
 /* Quotes: same slate surface as the workshop, but the accent shifts from
@@ -76,7 +73,7 @@
 [data-theme='quotes'] {
   --accent: var(--accent-ink);
   --nav-accent: var(--accent-ink);
-  --nav-accent-soft: rgba(47, 95, 143, 0.12);
+  --nav-accent-soft: rgba(47, 95, 143, 0.06);
 }
 
 [data-theme='coffee'] {
@@ -89,10 +86,8 @@
     #faf5ec 52%,
     #e9dcc6 100%
   );
-  --nav-fg: #3a2a1d; /* espresso */
-  --nav-muted: #8a7359; /* coffee */
-  --nav-accent: #c2410c; /* warm rust */
-  --nav-accent-soft: rgba(194, 65, 12, 0.12);
+  --nav-fg: #3a2a1d;
+  --nav-muted: #846e55;
   --nav-border: transparent; /* no divider → blends into the page */
 }
 
