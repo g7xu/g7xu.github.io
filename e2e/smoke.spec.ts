@@ -3,9 +3,13 @@ import type { Page } from '@playwright/test';
 
 let failures: string[];
 
-// Third-party responses are ignored so a font CDN hiccup can't fail a build.
-test.beforeEach(({ page, baseURL }) => {
+// A stalled font CDN would hold back the load event that page.goto waits for,
+// so web fonts are blocked and only the site's own responses count.
+test.beforeEach(async ({ page, baseURL }) => {
   failures = [];
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) =>
+    route.abort(),
+  );
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('response', (response) => {
     if (response.status() >= 400 && response.url().startsWith(baseURL!)) {
