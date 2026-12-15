@@ -83,7 +83,7 @@ const shopCount = pins.length;
         class="us-map lod-world"
         id="us-map"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
+        role="group"
         aria-label="Illustrated world map with coffee-shop pins"
       >
         <g class="zoom-layer" id="zoom-layer">
@@ -164,12 +164,22 @@ const shopCount = pins.length;
   <div class="collage-overlay" id="collage-overlay" hidden>
     <div class="collage-backdrop" data-close></div>
     {pins.map((p) => (
-      <article class="collage" data-id={p.id} hidden style={`--hue:${p.hue}`}>
+      <div
+        class="collage"
+        data-id={p.id}
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`collage-${p.id}`}
+        style={`--hue:${p.hue}`}
+      >
         <button class="collage-close" data-close aria-label="Close">
           ×
         </button>
         <div class="collage-head">
-          <h2 class="collage-name">{p.name}</h2>
+          <h2 class="collage-name" id={`collage-${p.id}`}>
+            {p.name}
+          </h2>
           <p class="collage-city">
             📍 {p.address ?? p.city}
             {p.date && <span> · {p.date}</span>}
@@ -201,7 +211,7 @@ const shopCount = pins.length;
           })}
         </div>
         {p.note && <p class="collage-note">{p.note}</p>}
-      </article>
+      </div>
     ))}
   </div>
 </BaseLayout>
