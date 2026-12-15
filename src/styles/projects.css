@@ -2,6 +2,8 @@
    deliberate exception to the "no cards" rule (see CLAUDE.md). */
 .home-projects {
   margin: 2rem 0;
+  /* Clears the sticky navbar when the scroll arrow jumps here. */
+  scroll-margin-top: 5rem;
 }
 
 /* Entrance: sections arrive after the hero (which finishes ~1.1s in),
@@ -58,13 +60,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .project-section,
-  .project-item {
-    animation: none;
-  }
-}
-
 .project-section h2 {
   margin: 0;
   display: inline;
@@ -104,10 +99,41 @@
   transform: rotate(45deg);
 }
 
+/* Open and closed are read from aria-expanded alone; the script only flips it.
+   `visibility` takes the closed cards out of the tab order.
+   `content-visibility` keeps their lazy images from loading. */
 .accordion-content {
-  height: 0;
+  --accordion-time: 0.35s;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--accordion-time) ease,
+    visibility var(--accordion-time);
+}
+
+.accordion-clip {
+  min-height: 0;
   overflow: hidden;
-  transition: height 0.35s ease;
+  content-visibility: hidden;
+  transition: content-visibility var(--accordion-time);
+  transition-behavior: allow-discrete;
+}
+
+.accordion-toggle[aria-expanded='true'] + .accordion-content {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+/* Clips only while the row is growing, so an open card's hover lift and
+   shadow can spill past the edge. */
+.accordion-toggle[aria-expanded='true'] + .accordion-content > .accordion-clip {
+  overflow: visible;
+  content-visibility: visible;
+  transition:
+    content-visibility var(--accordion-time),
+    overflow 0s var(--accordion-time);
+  transition-behavior: allow-discrete;
 }
 
 .projects-grid {
@@ -128,7 +154,6 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
 }
 
 .project-item:hover {
@@ -150,6 +175,29 @@
   letter-spacing: -0.01em;
 }
 
+.project-item__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Stretches the title's link over the whole card. */
+.project-item__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+}
+
+.project-item__link:focus-visible {
+  outline: none;
+}
+
+/* Inset, because the card clips its overflow. */
+.project-item__link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .project-item p.description {
   font-size: 0.9rem;
   line-height: 1.5;
@@ -159,6 +207,9 @@
 }
 
 .project-links {
+  /* Keeps these links over the title's stretched one. */
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 0.75rem;
   margin: 0.5rem 0;
@@ -177,7 +228,7 @@
 }
 
 /* Phones: force a single, full-width column so the 18em card minimum never
-   overflows a narrow screen (issue #41). */
+   overflows a narrow screen. */
 @media (max-width: 600px) {
   .home-projects {
     margin: 1.5rem 0;
@@ -190,5 +241,20 @@
 
   .project-item {
     padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-section,
+  .project-item {
+    animation: none;
+  }
+
+  .accordion-content {
+    --accordion-time: 0s;
+  }
+
+  .accordion-arrow {
+    transition: none;
   }
 }

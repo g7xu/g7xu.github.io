@@ -1,6 +1,7 @@
 ---
 import SidebarLayout from '../layouts/SidebarLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import { author } from '../data/author';
 import { getProjectsByCategory } from '../data/projects';
 import '../styles/projects.css';
 import '../styles/swarm.css';
@@ -28,6 +29,8 @@ const projectSections = [
     collapsible: true,
   },
 ];
+
+const resume = author.links.find((link) => link.label === 'Resume')!;
 ---
 
 <SidebarLayout
@@ -36,7 +39,7 @@ const projectSections = [
   swarm
 >
   <section class="home-hero">
-    <p class="home-hero__lead">
+    <h1 class="home-hero__lead">
       Hi, I am Jason. I love programming, doing ML stuff, shipping product,
       drinking coffee
       <a
@@ -87,10 +90,10 @@ const projectSections = [
         </svg>
       </a>
       .
-    </p>
+    </h1>
     <p class="home-hero__body">
-      I am currently doing Master of Computer Science at Stanford. Let's
-      connect!
+      I'm an M.S. Computer Science student at Stanford. I build agentic systems,
+      most recently as an intern at Samsung.
     </p>
     <p class="home-hero__schedule">
       Want to talk?{' '}
@@ -99,8 +102,13 @@ const projectSections = [
         target="_blank"
         rel="noopener noreferrer"
       >
-        find a time here
+        Find a time here
       </a>
+      , or{' '}
+      <a href={resume.url} target="_blank" rel="noopener noreferrer">
+        read my resume
+      </a>
+      .
     </p>
   </section>
 
@@ -148,10 +156,12 @@ const projectSections = [
           class={collapsible ? 'accordion-content' : undefined}
           data-swarm-ignore={collapsible || undefined}
         >
-          <div class="projects-grid">
-            {projects.map((project) => (
-              <ProjectCard project={project} />
-            ))}
+          <div class={collapsible ? 'accordion-clip' : undefined}>
+            <div class="projects-grid">
+              {projects.map((project) => (
+                <ProjectCard project={project} />
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -161,27 +171,6 @@ const projectSections = [
 
 <script>
   import '../scripts/swarm.ts';
-
-  // The card is one big link target, but the GitHub / Website anchors inside
-  // it must keep their own destinations, so anchor clicks are left alone.
-  const root = document.querySelector<HTMLElement>('.home-projects');
-  const openCard = (card: HTMLElement) => {
-    const url = card.dataset.url;
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
-  };
-  root?.addEventListener('click', (e) => {
-    const target = e.target as Element;
-    if (target.closest('a')) return;
-    const card = target.closest<HTMLElement>('.project-item');
-    if (card) openCard(card);
-  });
-  root?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = (e.target as Element).closest<HTMLElement>('.project-item');
-    if (!card || card !== e.target) return;
-    e.preventDefault();
-    openCard(card);
-  });
 
   // ── Scroll hint ──
   // Fixed to the bottom of the first screen; fades out once the user has
@@ -198,26 +187,8 @@ const projectSections = [
     .querySelectorAll<HTMLElement>('.accordion-toggle')
     .forEach((toggle) => {
       toggle.addEventListener('click', () => {
-        const content = toggle.nextElementSibling as HTMLElement;
         const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-
-        if (isOpen) {
-          // height:auto can't be transitioned, so pin the current height for one frame first
-          content.style.height = content.scrollHeight + 'px';
-          requestAnimationFrame(() => {
-            content.style.height = '0';
-          });
-          toggle.setAttribute('aria-expanded', 'false');
-        } else {
-          content.style.height = content.scrollHeight + 'px';
-          toggle.setAttribute('aria-expanded', 'true');
-          // After transition completes, remove fixed height so content reflows naturally
-          const onEnd = () => {
-            content.style.height = 'auto';
-            content.removeEventListener('transitionend', onEnd);
-          };
-          content.addEventListener('transitionend', onEnd);
-        }
+        toggle.setAttribute('aria-expanded', String(!isOpen));
       });
     });
 </script>
@@ -317,17 +288,6 @@ const projectSections = [
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .home-hero__lead,
-    .home-hero__body,
-    .home-hero__schedule,
-    .home-hero__steam,
-    .home-hero__page,
-    .home-scroll {
-      animation: none;
-    }
-  }
-
   /* Inline icon links in the lead: the mug goes to the coffee map and the
      book to the quotes page. Each idles on a small loop (steam, page
      flutter) and tips toward the cursor on hover. */
@@ -413,6 +373,17 @@ const projectSections = [
     .home-hero__schedule {
       margin-left: 12rem;
       max-width: 38rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero__lead,
+    .home-hero__body,
+    .home-hero__schedule,
+    .home-hero__steam,
+    .home-hero__page,
+    .home-scroll {
+      animation: none;
     }
   }
 </style>
