@@ -1,8 +1,4 @@
-/* ============================================
-   Learning Wiki — Knowledge Graph styles
-   ============================================ */
-
-/* ── Main 3-panel shell ── */
+/* ── Shell: folder tree, graph, reader ── */
 .wiki-shell {
   display: flex;
   height: calc(100vh - 60px);
@@ -28,6 +24,13 @@
   width: 0;
   min-width: 0;
   border-right: none;
+  /* Hiding takes the contents out of the tab order. It waits for the width to
+     finish closing, and opening has no such delay. */
+  visibility: hidden;
+  transition:
+    width 0.22s ease,
+    min-width 0.22s ease,
+    visibility 0s 0.22s;
 }
 .left-panel.collapsed .left-panel-header,
 .left-panel.collapsed .file-tree {
@@ -87,6 +90,18 @@
   border-color: var(--fg);
 }
 
+.wiki-shell :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* These sit against an edge that clips anything drawn outside them. */
+.tree-folder-label:focus-visible,
+.tree-note:focus-visible,
+.mobile-note-item:focus-visible,
+.sidebar-toggle:focus-visible {
+  outline-offset: -2px;
+}
+
 .file-tree {
   flex: 1;
   overflow-y: auto;
@@ -97,17 +112,26 @@
   user-select: none;
 }
 
+.tree-folder-label,
+.tree-note,
+.mobile-note-item {
+  display: block;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
 .tree-folder-label {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  width: 100%;
   padding: 0.3rem 1rem;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--fg-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  cursor: pointer;
 }
 .tree-folder-label:hover {
   color: var(--fg);
@@ -122,12 +146,9 @@
 }
 
 .tree-note {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  width: calc(100% - 0.5rem);
   padding: 0.3rem 1rem;
   font-size: 0.82rem;
-  cursor: pointer;
   border-radius: 4px;
   margin: 0 0.25rem;
   color: var(--fg);
@@ -144,6 +165,15 @@
   color: var(--fg);
   font-weight: 500;
 }
+
+.note-list-empty {
+  margin: 0;
+  padding: 0.3rem 1rem;
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
 .graph-panel {
   flex: 1;
   position: relative;
@@ -189,7 +219,7 @@
   fill: var(--graph-accent);
 }
 
-/* Kept in sync with LABEL_FONT in learning-wiki.ts. */
+/* Kept in sync with LABEL_FONT in wiki-graph.ts. */
 .node-label {
   font-size: 10px;
   fill: var(--fg-muted);
@@ -253,7 +283,7 @@
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.75rem;
-  color: #aaa;
+  color: var(--fg-muted);
   pointer-events: none;
   white-space: nowrap;
 }
@@ -266,13 +296,19 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  visibility: hidden;
   transition:
     width 0.25s ease,
-    min-width 0.25s ease;
+    min-width 0.25s ease,
+    visibility 0s 0.25s;
 }
 .right-panel.open {
   width: 45%;
   min-width: 45%;
+  visibility: visible;
+  transition:
+    width 0.25s ease,
+    min-width 0.25s ease;
 }
 
 .right-panel-header {
@@ -309,9 +345,32 @@
   flex: 1;
   overflow-y: auto;
   padding: 1.25rem 1.25rem 2rem;
+  outline: none;
+}
+
+.reader-message {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+.reader-retry {
+  padding: 0.35rem 0.75rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--fg);
+  cursor: pointer;
+}
+.reader-retry:hover {
+  border-color: var(--fg);
 }
 
 /* ── Markdown rendered styles ── */
+.md-body {
+  overflow-wrap: break-word;
+}
 .md-body h1,
 .md-body h2,
 .md-body h3,
@@ -411,6 +470,12 @@
   margin: 0.5em 0;
 }
 
+.md-body .katex-display {
+  /* Padding keeps tall delimiters clear of the clipped vertical edge. */
+  padding: 0.25rem 0;
+  overflow: auto hidden;
+}
+
 .wiki-link {
   color: var(--fg);
   text-decoration: none;
@@ -480,13 +545,6 @@
   .sidebar-toggle {
     display: none;
   }
-  .left-panel.mobile-open {
-    display: flex;
-    position: absolute;
-    z-index: 50;
-    height: 100%;
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
-  }
   .mobile-toggle {
     position: absolute;
     top: 0.75rem;
@@ -500,6 +558,32 @@
     font-size: 1rem;
   }
 }
+
+/* Between the phone list and the sidebar, the tree is a drawer. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .wiki-shell {
+    position: relative;
+  }
+  .left-panel.mobile-open {
+    display: flex;
+    position: absolute;
+    z-index: 50;
+    width: 220px;
+    min-width: 220px;
+    height: 100%;
+    border-right: 1px solid var(--border);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
+    visibility: visible;
+  }
+  .left-panel.mobile-open .left-panel-header,
+  .left-panel.mobile-open .file-tree {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mobile-toggle[aria-expanded='true'] {
+    left: calc(220px + 0.75rem);
+  }
+}
 @media (min-width: 1025px) {
   .mobile-toggle {
     display: none;
@@ -507,7 +591,8 @@
 }
 
 @media (max-width: 768px) {
-  .graph-panel {
+  .graph-panel,
+  .mobile-toggle {
     display: none;
   }
   /* The reader takes the whole screen when open and yields fully to the
@@ -552,7 +637,6 @@
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 8px;
-    cursor: pointer;
     font-size: 0.875rem;
     font-weight: 500;
   }
@@ -576,10 +660,11 @@
   align-items: center;
   gap: 0.5rem;
   font-weight: 600;
-  color: var(--callout-accent);
+  color: var(--fg);
   margin-bottom: 0.5rem;
 }
 .md-body .callout-title svg {
+  color: var(--callout-accent);
   width: 1.1em;
   height: 1.1em;
   flex-shrink: 0;
@@ -647,6 +732,10 @@
   margin: 1rem 0;
   align-items: start;
 }
+/* Lets a wide formula or table scroll instead of widening its column. */
+.md-body .multi-column-col {
+  min-width: 0;
+}
 .md-body .multi-column-col > *:first-child {
   margin-top: 0;
 }
@@ -656,5 +745,15 @@
 @media (max-width: 768px) {
   .md-body .multi-column {
     grid-template-columns: 1fr !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .left-panel,
+  .left-panel.collapsed,
+  .right-panel,
+  .right-panel.open,
+  .sidebar-toggle {
+    transition: none;
   }
 }

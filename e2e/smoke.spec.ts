@@ -44,17 +44,182 @@ test('learning wiki draws the graph and opens a note', async ({ page }) => {
   await page.goto('/learning-wiki/');
   await expect(page.locator('#graph-svg circle').first()).toBeAttached();
 
-  const id = await page.evaluate(() => {
-    const notes = window.__WIKI_NOTES__;
-    const withImage = notes.find((n) => /!\[\[[^\]]+\.svg/.test(n.content));
-    return (withImage ?? notes[0]).id;
-  });
+  const id = await findNote(page, /<img /);
   await page.evaluate((noteId) => {
     location.hash = encodeURIComponent(noteId);
   }, id);
 
   await expect(page.locator('#note-title')).toHaveText(id);
   await expect(page.locator('#note-body')).not.toBeEmpty();
+});
+
+/** The id of the first published note whose HTML matches. */
+async function findNote(
+  page: import('@playwright/test').Page,
+  pattern: RegExp,
+): Promise<string> {
+  const data = await page.locator('#wiki-data').textContent();
+  for (const { id, file } of JSON.parse(data!).notes) {
+    const note = await page.request.get(`/learning-wiki/notes/${file}.html`);
+    if (pattern.test(await note.text())) return id;
+  }
+  throw new Error(`No note matches ${pattern}`);
+}
+
+test.describe('learning wiki', () => {
+  type Page = import('@playwright/test').Page;
+
+  const openByHash = async (page: Page, id: string) => {
+    await page.evaluate((noteId) => {
+      location.hash = encodeURIComponent(noteId);
+    }, id);
+    await expect(page.locator('#note-title')).toHaveText(id);
+    await expect(page.locator('#note-body')).not.toBeEmpty();
+    await expect(page.locator('#note-body[aria-busy]')).toHaveCount(0);
+  };
+
+  const scrollTop = (page: Page) =>
+    page.locator('.right-panel-content').evaluate((el) => el.scrollTop);
+
+  test('loads with a hash that is not valid encoding', async ({ page }) => {
+    await page.goto('/learning-wiki/#100%');
+    await expect(page.locator('#graph-svg circle').first()).toBeAttached();
+    await expect(page.locator('#right-panel')).toBeHidden();
+  });
+
+  test('a heading link scrolls to its heading, and the next note starts at the top', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/learning-wiki/');
+    await openByHash(page, await findNote(page, /heading-link/));
+
+    const link = page.locator('#note-body .heading-link').last();
+    const slug = await link.getAttribute('data-heading');
+    await link.click();
+    await expect(page.locator(`#note-body [id="${slug}"]`)).toBeInViewport();
+    expect(await scrollTop(page)).toBeGreaterThan(0);
+
+    await openByHash(page, 'index');
+    expect(await scrollTop(page)).toBe(0);
+  });
+
+  test('the folder tree works from the keyboard', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    await page.locator('#sidebar-toggle').press('Enter');
+
+    const folder = page.locator('.tree-folder-label').first();
+    await folder.press('Enter');
+    await expect(folder).toBeFocused();
+    await expect(folder).toHaveAttribute('aria-expanded', 'true');
+
+    const note = page.locator('.tree-note').first();
+    const id = (await note.textContent())!;
+    await note.press('Enter');
+    await expect(page.locator('#note-title')).toHaveText(id);
+
+    const link = page.locator('#note-body a.wiki-link[href]').first();
+    const target = (await link.getAttribute('data-note-id'))!;
+    await link.press('Enter');
+    await expect(page.locator('#note-title')).toHaveText(target);
+    await expect(page.locator('.right-panel-content')).toBeFocused();
+
+    await page.locator('#close-btn').press('Enter');
+    await expect(note).toBeFocused();
+  });
+
+  test('the graph comes to rest after the sidebar opens', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    const layout = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll('#graph-svg g[transform]'), (g) =>
+          g.getAttribute('transform'),
+        ).join(),
+      );
+    const before = await layout();
+    await page.locator('#sidebar-toggle').click();
+    await expect.poll(layout).not.toBe(before);
+    await expect
+      .poll(async () => {
+        const first = await layout();
+        await page.waitForTimeout(200);
+        return first === (await layout());
+      })
+      .toBe(true);
+  });
+
+  test('medium screens browse notes in a drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('/learning-wiki/');
+    const toggle = page.getByRole('button', { name: 'Browse notes' });
+    const search = page.locator('#search');
+
+    await toggle.click();
+    await expect(search).toBeInViewport();
+    await toggle.click();
+    await expect(search).toBeHidden();
+
+    await toggle.click();
+    await search.fill('index');
+    await page.locator('.tree-note').first().click();
+    await expect(search).toBeHidden();
+    await expect(page.locator('#note-body')).toBeVisible();
+  });
+
+  test('the last of two quick picks wins', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    const [slow, fast] = await page
+      .locator('#mobile-note-items button')
+      .evaluateAll((items) => items.slice(0, 2).map((el) => el.textContent!));
+
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let first = true;
+    await page.route('**/learning-wiki/notes/*.html', async (route) => {
+      if (first) {
+        first = false;
+        await held;
+      }
+      await route.continue();
+    });
+
+    await page.evaluate((id) => (location.hash = encodeURIComponent(id)), slow);
+    await expect(page.locator('#note-body')).toContainText('Loading');
+    await openByHash(page, fast);
+    await expect(page.locator('#note-body[aria-busy]')).toHaveCount(0);
+    const shown = await page.locator('#note-body').innerHTML();
+
+    const late = page.waitForResponse('**/learning-wiki/notes/*.html');
+    release();
+    await late;
+    await expect(page.locator('#note-title')).toHaveText(fast);
+    expect(await page.locator('#note-body').innerHTML()).toBe(shown);
+  });
+
+  test('a note that fails to load can be retried', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    await page.route('**/learning-wiki/notes/*.html', (route) => route.abort());
+    await openByHash(page, 'index');
+    await expect(page.locator('#note-body')).toContainText(
+      'could not be loaded',
+    );
+    await page.unroute('**/learning-wiki/notes/*.html');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('#note-body .wiki-link').first()).toBeVisible();
+  });
+
+  test('phones list the notes and say when none match', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/learning-wiki/');
+    const search = page.locator('#mobile-search');
+    await search.fill('no such note');
+    await expect(page.locator('#mobile-note-items')).toContainText(
+      'No notes match',
+    );
+    await search.fill('');
+    await page.locator('.mobile-note-item').first().click();
+    await expect(page.locator('#note-body')).toBeVisible();
+  });
 });
 
 test('travel draws the map', async ({ page }) => {
