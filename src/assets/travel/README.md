@@ -27,6 +27,7 @@ time by Astro (resized to ~300px, converted to webp, lazy-loaded), so drop in
 
 ## Notes
 
-- Photos display as a **square center-crop** (150×150), so framing isn't critical.
+- Photos display as a **square center-crop**, `clamp(120px, 42vw, 150px)` a side, so
+  framing isn't critical.
 - A referenced file that doesn't exist renders as an empty hue-tinted frame — no build error.
 - If a portrait shot looks sideways, re-export it (bakes in the rotation).

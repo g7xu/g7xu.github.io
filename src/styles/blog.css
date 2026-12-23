@@ -13,7 +13,7 @@
 
 .blog-page__title {
   font-size: 1.85rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 1.5rem;
   letter-spacing: -0.01em;
 }
@@ -78,7 +78,6 @@
   color: var(--fg);
   font-size: 1rem;
   line-height: 1.6;
-  text-decoration: none;
 }
 
 .blog-list__note p {
@@ -105,6 +104,18 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--accent);
+}
+
+.blog-empty {
+  margin: 0;
+  color: var(--fg-muted);
+}
+
+.blog-empty a {
+  color: inherit;
+}
+.blog-empty a:hover {
+  color: var(--fg);
 }
 
 .blog-sidebar {

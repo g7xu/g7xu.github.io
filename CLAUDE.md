@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-An **Astro** static site at [g7xu.github.io](https://g7xu.github.io). File layout, install, and the command list live in `README.md`; this file holds only what the code does not say for itself.
+An **Astro** static site at [g7xu.dev](https://g7xu.dev). File layout, install, and the command list live in `README.md`; this file holds only what the code does not say for itself.
 
 ## Commands
 
@@ -20,7 +20,7 @@ A husky pre-commit hook runs `lint-staged` on staged files.
 
 Content is data-driven (`src/data/*.ts`, `src/content/blog/`) and separated from presentation. Non-obvious points:
 
-- **`obs_notes/` is not inert.** `learning-wiki.astro` reads every `.md` under `obs_notes/public/` at build time and renders it at `/learning-wiki/`. Everything else in the vault is private and untracked (see `.gitignore`).
+- **`obs_notes/` is not inert.** Every `.md` under `obs_notes/public/` except `log.md` is published at `/learning-wiki/` by the next build. Everything else in the vault is private and untracked (see `.gitignore`).
 - **`BlogCard.astro` renders a typographic row**, not a card, despite the name.
 - **`src/utils/lang.ts` must stay DOM-free**: both build-time templates and the client script `bilingual.ts` import it.
 - `BaseLayout.astro` is the HTML shell (head, Navbar, Footer, JSON-LD) and takes a `theme` prop (see Themes). `bilingual.ts` is loaded globally from it.
@@ -38,7 +38,7 @@ Values live in the stylesheet; these are the roles.
 - `--border` — hairlines
 - `--link` matches body text and is underlined; `--link-hover` lightens it
 - `--accent` — warm rust, used sparingly (current-page nav indicator)
-- `--text-base`, `--leading`, `--measure` — layout-load-bearing; don't retune casually
+- `--text-base`, `--leading` — layout-load-bearing; don't retune casually
 
 ### Themes
 
@@ -46,7 +46,7 @@ Values live in the stylesheet; these are the roles.
 
 ### Typography
 
-- Body & headings: **Manrope** (Google Fonts, variable), loaded via `<link>` in `BaseLayout.astro`.
+- Body & headings: **Manrope** (variable, weights 400–700), self-hosted from `src/assets/fonts/manrope/`: `@font-face` in `global.css`, preloaded in `BaseLayout.astro`. Only the Latin and Greek subsets are bundled.
 - Body 400 weight with `font-feature-settings: 'liga', 'calt'` and `font-optical-sizing: auto`.
 - Heading weights: h1 = 700, h2 = 600, h3 = 500, slight negative letter-spacing.
 - Mono: `ui-monospace, 'JetBrains Mono', 'Fira Code', monospace`

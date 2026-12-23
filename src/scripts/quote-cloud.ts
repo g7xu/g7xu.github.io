@@ -1,10 +1,4 @@
-import type { Quote } from '../data/quotes';
-
-declare global {
-  interface Window {
-    __QUOTES__?: Quote[];
-  }
-}
+import { quotes, type Quote } from '../data/quotes';
 
 interface FontVariant {
   family: string;
@@ -41,6 +35,14 @@ const FONTS: FontVariant[] = [
 
 const DEFAULT_WEIGHT = 3;
 const SIZE: Record<number, number> = { 1: 15, 2: 18, 3: 23, 4: 30, 5: 42 }; // weight -> base px
+
+/** Widest stage, in px, that opens zoomed in rather than fitted. */
+const NARROW_STAGE = 768;
+/** Opening scale on a narrow stage; a default-weight quote lands at 13px or larger. */
+const READABLE_SCALE = 0.7;
+/** How long, in ms, the cloud waits for webfonts before packing with fallbacks. */
+const FONT_WAIT = 2500;
+
 const weightOf = (q: Quote): number => q.weight ?? DEFAULT_WEIGHT;
 
 // small deterministic pseudo-random so the layout is stable (no Math.random)
@@ -58,12 +60,11 @@ function intersects(a: Box, b: Box, pad: number): boolean {
   );
 }
 
-const QUOTES: Quote[] = window.__QUOTES__ ?? [];
 const stage = document.getElementById('qc-stage');
 const world = document.getElementById('qc-world');
 const measure = document.getElementById('qc-measure');
 
-if (stage && world && measure && QUOTES.length > 0) {
+if (stage && world && measure && quotes.length > 0) {
   initQuoteCloud(stage, world, measure);
 }
 
@@ -78,6 +79,8 @@ function initQuoteCloud(
   let scale = 1;
   let panX = 0;
   let panY = 0;
+  /** Set once the visitor pans or zooms, so a late re-pack leaves their view alone. */
+  let viewMoved = false;
   let contentBox = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
 
   function applyTransform(): void {
@@ -112,8 +115,7 @@ function initQuoteCloud(
     fig.style.fontStyle = font.italic ? 'italic' : 'normal';
     fig.style.fontSize =
       Math.round((SIZE[w] ?? SIZE[DEFAULT_WEIGHT]) * jitter) + 'px';
-    // Capped by stage width: on phones, quotes wider than the screen would
-    // drag fitAll()'s initial scale below legibility.
+    // Capped by stage width so that no quote is wider than a phone's screen.
     fig.style.maxWidth =
       Math.min(Math.round(150 + w * 40), Math.round(stage.clientWidth * 0.85)) +
       'px';
@@ -128,7 +130,8 @@ function initQuoteCloud(
     return fig;
   }
 
-  function fitAll(animate: boolean): void {
+  /** Centers the whole cloud; `minScale` lets it overflow the stage instead of shrinking further. */
+  function fitAll(animate: boolean, minScale = 0): void {
     // center/fit within the stage (below the navbar), not the whole window
     const VW = stage.clientWidth;
     const VH = stage.clientHeight;
@@ -137,7 +140,7 @@ function initQuoteCloud(
     const ccx = (contentBox.minX + contentBox.maxX) / 2;
     const ccy = (contentBox.minY + contentBox.maxY) / 2;
     // 0.9 leaves a margin; more quotes widen contentBox, so fit shrinks
-    const fit = Math.min(VW / cw, VH / ch) * 0.9;
+    const fit = Math.max(Math.min(VW / cw, VH / ch) * 0.9, minScale);
 
     if (animate) {
       // start zoomed into the center, then pull back to reveal the whole cloud
@@ -162,18 +165,25 @@ function initQuoteCloud(
     }
   }
 
+  function openView(animate: boolean): void {
+    fitAll(animate, stage.clientWidth <= NARROW_STAGE ? READABLE_SCALE : 0);
+  }
+
   function pack(intro: boolean): void {
+    setFocus(null);
     world.replaceChildren();
     measure.replaceChildren();
 
     // largest first so big quotes anchor the center
-    const items: Item[] = QUOTES.map((q, i) => ({
-      q,
-      i,
-      w: 0,
-      h: 0,
-      el: buildEl(q, i),
-    })).sort((a, b) => weightOf(b.q) - weightOf(a.q));
+    const items: Item[] = quotes
+      .map((q, i) => ({
+        q,
+        i,
+        w: 0,
+        h: 0,
+        el: buildEl(q, i),
+      }))
+      .sort((a, b) => weightOf(b.q) - weightOf(a.q));
 
     // measure each at its real wrapped size
     for (const it of items) {
@@ -234,7 +244,7 @@ function initQuoteCloud(
     }
 
     contentBox = box;
-    fitAll(intro && !reduce);
+    if (!viewMoved) openView(intro && !reduce);
 
     // center-out staggered reveal (items are already largest-first = center-out)
     if (intro && !reduce) {
@@ -251,6 +261,7 @@ function initQuoteCloud(
     scale = Math.max(0.05, Math.min(8, scale * factor));
     panX = mx - wx * scale;
     panY = my - wy * scale;
+    viewMoved = true;
     applyTransform();
   }
 
@@ -330,6 +341,7 @@ function initQuoteCloud(
       }
       panX = e.clientX - sx;
       panY = e.clientY - sy;
+      viewMoved = true;
       applyTransform();
     }
   });
@@ -373,15 +385,16 @@ function initQuoteCloud(
   document
     .getElementById('qc-zoom-out')
     ?.addEventListener('click', () => zoomAt(cx(), cy(), 1 / 1.18));
-  document
-    .getElementById('qc-zoom-reset')
-    ?.addEventListener('click', () => fitAll(!reduce));
+  document.getElementById('qc-zoom-reset')?.addEventListener('click', () => {
+    viewMoved = true;
+    fitAll(!reduce);
+  });
 
   // Measurements depend on the exact webfonts. `document.fonts.ready` alone is not enough:
   // it only waits for fonts already in use, and nothing uses the display fonts until pack()
   // appends quotes — so it resolves with fallback metrics, then the real (wider) fonts swap
   // in and break the packing. Force-load every variant first, then pack.
-  async function ready(): Promise<void> {
+  async function fontsReady(): Promise<void> {
     if (!document.fonts) return;
     await Promise.all(
       FONTS.map((f) =>
@@ -392,8 +405,24 @@ function initQuoteCloud(
     );
     await document.fonts.ready;
   }
+
+  async function start(): Promise<void> {
+    const fonts = fontsReady();
+    const timedOut = await Promise.race([
+      fonts.then(() => false),
+      new Promise<boolean>((resolve) =>
+        window.setTimeout(() => resolve(true), FONT_WAIT),
+      ),
+    ]);
+    pack(true);
+    if (timedOut) {
+      await fonts;
+      pack(false);
+    }
+  }
+
   layoutStage();
-  ready().then(() => pack(true));
+  void start();
 
   // debounced full re-pack on resize so the cloud reshapes to the new window aspect
   let rt = 0;
@@ -401,6 +430,7 @@ function initQuoteCloud(
     window.clearTimeout(rt);
     rt = window.setTimeout(() => {
       layoutStage();
+      viewMoved = false;
       pack(false);
     }, 150);
   });

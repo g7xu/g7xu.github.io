@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found">
+  <main class="not-found">
+    <h1>Page not found</h1>
+    <p>
+      There is nothing at this address. Try the <a href="/">homepage</a>, the{' '}
+      <a href="/blog/">blog</a>, or the{' '}
+      <a href="/learning-wiki/">learning wiki</a>.
+    </p>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem;
+  }
+</style>

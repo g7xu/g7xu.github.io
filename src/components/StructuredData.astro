@@ -16,14 +16,14 @@ const personSchema = {
   image: `${siteUrl}${author.avatar}`,
   description: author.siteDescription,
   email: author.email,
-  jobTitle: 'Data Science Student',
-  worksFor: {
-    '@type': 'Organization',
-    name: 'University of California San Diego',
+  jobTitle: author.jobTitle,
+  affiliation: {
+    '@type': 'CollegeOrUniversity',
+    name: author.affiliation,
   },
   alumniOf: {
-    '@type': 'Organization',
-    name: 'University of California San Diego',
+    '@type': 'CollegeOrUniversity',
+    name: author.alumniOf,
   },
   sameAs: profileUrls,
 };

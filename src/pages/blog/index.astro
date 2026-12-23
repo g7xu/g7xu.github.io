@@ -10,7 +10,9 @@ const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 );
 
 const categories = [...new Set(allPosts.map((p) => p.data.category))];
-const formats = ['essay', 'note'] as const;
+const formats = (['essay', 'note'] as const).filter((format) =>
+  allPosts.some((p) => p.data.format === format),
+);
 
 // Notes render their Markdown body directly in the feed, so a one-sentence
 // thought never has to pretend to be an article summary.
@@ -32,6 +34,7 @@ const posts = await Promise.all(
         {posts.map(({ post, Content }) => (
           <BlogCard
             title={post.data.title}
+            titleAlt={post.data.titleAlt}
             excerpt={post.data.excerpt}
             format={post.data.format}
             date={post.data.date}
@@ -42,6 +45,9 @@ const posts = await Promise.all(
           </BlogCard>
         ))}
       </ul>
+      <p class="blog-empty" id="blog-empty" hidden>
+        Nothing here yet. <a href="/blog/">See all writing.</a>
+      </p>
     </div>
   </div>
 </BaseLayout>
@@ -55,13 +61,21 @@ const posts = await Promise.all(
   const hasActiveFilter = Boolean(activeCategory || activeFormat);
 
   const grid = document.getElementById('blog-grid');
-  grid?.querySelectorAll('.blog-list__item').forEach((card) => {
-    const item = card as HTMLElement;
+  let shown = 0;
+  grid?.querySelectorAll<HTMLElement>('.blog-list__item').forEach((item) => {
     const matchesCategory =
       !activeCategory || item.dataset.category === activeCategory;
     const matchesFormat = !activeFormat || item.dataset.format === activeFormat;
-    item.style.display = matchesCategory && matchesFormat ? '' : 'none';
+    const matches = matchesCategory && matchesFormat;
+    item.style.display = matches ? '' : 'none';
+    if (matches) shown += 1;
   });
+
+  const empty = document.getElementById('blog-empty');
+  if (grid && empty) {
+    grid.hidden = shown === 0;
+    empty.hidden = shown > 0;
+  }
 
   document
     .querySelectorAll<HTMLElement>('[data-filter-all]')

@@ -4,9 +4,6 @@ excerpt: 'This is going to be my first ever blog post — so I decided to write 
 date: '2026-03-15'
 category: 'Life'
 coverImage: '/images/blog-covers/letter-to-myself-cover.jpg'
-author:
-  name: 'Jason Xu'
-  avatar: '/images/bio-photo.png'
 draft: true
 ---
 

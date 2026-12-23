@@ -1,44 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/learning-wiki.css';
-// Same KaTeX release as the renderer in learning-wiki.ts; fonts ship with it.
+// Must stay the KaTeX release that wiki-render.ts renders with; fonts ship with it.
 import 'katex/dist/katex.min.css';
-import fs from 'node:fs';
-import path from 'node:path';
+import { buildWikiData } from '../scripts/wiki-build';
+import { loadNotes } from '../scripts/wiki-notes';
 
-interface WikiNote {
-  id: string;
-  folder: string;
-  content: string;
-}
-
-let notes: WikiNote[] = [];
-
-function walkMarkdown(root: string, dir: string, collected: WikiNote[]) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      walkMarkdown(root, full, collected);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
-      const rel = path.relative(root, full);
-      const folder = path.dirname(rel).split(path.sep).join('/');
-      collected.push({
-        id: entry.name.replace(/\.md$/, ''),
-        folder: folder === '.' ? '' : folder,
-        content: fs.readFileSync(full, 'utf-8'),
-      });
-    }
-  }
-}
-
-// Every .md under obs_notes/public/ is inlined into the page at build time.
-const publicDir = path.resolve('obs_notes/public');
-walkMarkdown(publicDir, publicDir, notes);
-
-const notesJson = JSON.stringify(notes);
+const data = buildWikiData(loadNotes());
+// Escaped so that no note title can close the script element.
+const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<BaseLayout title="Learning Wiki">
+<BaseLayout
+  title="Learning Wiki"
+  description="Jason Xu's learning wiki: linked notes on computer science, machine learning, personal finance and more."
+>
   <style is:global>
     html,
     body {
@@ -49,7 +25,7 @@ const notesJson = JSON.stringify(notes);
       display: none;
     }
   </style>
-  {notes.length === 0 ? (
+  {data.notes.length === 0 ? (
     <div class="wiki-empty">
       <p>
         No notes found. Add Markdown files to <code>obs_notes/public/</code> to
@@ -60,8 +36,26 @@ const notesJson = JSON.stringify(notes);
     <div class="wiki-shell panel-collapsed" id="wiki-shell">
       {/* .panel-collapsed / .collapsed are server-rendered so there is no
             open→close flash on load. */}
-      <button class="sidebar-toggle" id="sidebar-toggle" title="Show sidebar">
+      <button
+        type="button"
+        class="sidebar-toggle"
+        id="sidebar-toggle"
+        title="Show sidebar"
+        aria-label="Notes sidebar"
+        aria-expanded="false"
+        aria-controls="left-panel"
+      >
         ▶
+      </button>
+      <button
+        type="button"
+        class="mobile-toggle"
+        id="mobile-toggle"
+        aria-label="Browse notes"
+        aria-expanded="false"
+        aria-controls="left-panel"
+      >
+        ☰
       </button>
 
       <aside class="left-panel collapsed" id="left-panel">
@@ -70,6 +64,7 @@ const notesJson = JSON.stringify(notes);
             class="search-box"
             type="text"
             id="search"
+            aria-label="Search notes"
             placeholder="🔍  Search notes…"
           />
         </div>
@@ -77,9 +72,6 @@ const notesJson = JSON.stringify(notes);
       </aside>
 
       <div class="graph-panel" id="graph-panel">
-        <button class="mobile-toggle" id="mobile-toggle">
-          ☰
-        </button>
         <svg id="graph-svg" />
         <div class="graph-badge" id="node-count" />
         <div class="graph-hint">
@@ -95,6 +87,7 @@ const notesJson = JSON.stringify(notes);
           class="search-box"
           type="text"
           id="mobile-search"
+          aria-label="Search notes"
           placeholder="🔍  Search notes…"
         />
         <div class="mobile-note-items" id="mobile-note-items" />
@@ -103,20 +96,29 @@ const notesJson = JSON.stringify(notes);
       <aside class="right-panel" id="right-panel">
         <div class="right-panel-header">
           <span class="right-panel-title" id="note-title" />
-          <button class="close-btn" id="close-btn" title="Close">
+          <button
+            type="button"
+            class="close-btn"
+            id="close-btn"
+            title="Close"
+            aria-label="Close note"
+          >
             ✕
           </button>
         </div>
-        <div class="right-panel-content">
+        <div class="right-panel-content" tabindex="-1">
           <div class="md-body" id="note-body" />
         </div>
       </aside>
     </div>
   )}
 
-  <script define:vars={{ notesJson }}>
-    window.__WIKI_NOTES__ = JSON.parse(notesJson);
-  </script>
+  <script
+    is:inline
+    type="application/json"
+    id="wiki-data"
+    set:html={dataJson}
+  />
   <script>
     import '../scripts/learning-wiki.ts';
   </script>

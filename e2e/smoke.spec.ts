@@ -1,10 +1,15 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 let failures: string[];
 
-// Third-party responses are ignored so a font CDN hiccup can't fail a build.
-test.beforeEach(({ page, baseURL }) => {
+// A stalled font CDN would hold back the load event that page.goto waits for,
+// so web fonts are blocked and only the site's own responses count.
+test.beforeEach(async ({ page, baseURL }) => {
   failures = [];
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) =>
+    route.abort(),
+  );
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('response', (response) => {
     if (response.status() >= 400 && response.url().startsWith(baseURL!)) {
@@ -86,20 +91,53 @@ test.describe('home', () => {
   });
 });
 
+test('the 404 page leads back into the site', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.locator('h1')).toHaveText('Page not found');
+  await page.locator('main').getByRole('link', { name: 'blog' }).click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+});
+
 test('blog lists its posts', async ({ page }) => {
   await page.goto('/blog/');
   await expect(page.locator('.blog-list__item').first()).toBeVisible();
+});
+
+test.describe('blog filters', () => {
+  test('every filter in the sidebar leads to at least one post', async ({
+    page,
+  }) => {
+    await page.goto('/blog/');
+    const hrefs = await page
+      .locator('[data-filter-format], [data-filter-category]')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+    expect(hrefs.length).toBeGreaterThan(0);
+
+    for (const href of hrefs) {
+      await page.goto(href);
+      await expect(
+        page.locator('.blog-list__item').filter({ visible: true }),
+      ).not.toHaveCount(0);
+      await expect(page.locator('#blog-empty')).toBeHidden();
+    }
+  });
+
+  test('a filter that matches nothing says so and links back', async ({
+    page,
+  }) => {
+    await page.goto('/blog/?category=no-such-topic');
+    await expect(page.locator('#blog-empty')).toBeVisible();
+    await expect(page.locator('#blog-grid')).toBeHidden();
+    await page.locator('#blog-empty a').click();
+    await expect(page.locator('.blog-list__item').first()).toBeVisible();
+  });
 });
 
 test('learning wiki draws the graph and opens a note', async ({ page }) => {
   await page.goto('/learning-wiki/');
   await expect(page.locator('#graph-svg circle').first()).toBeAttached();
 
-  const id = await page.evaluate(() => {
-    const notes = window.__WIKI_NOTES__;
-    const withImage = notes.find((n) => /!\[\[[^\]]+\.svg/.test(n.content));
-    return (withImage ?? notes[0]).id;
-  });
+  const id = await findNote(page, /<img /);
   await page.evaluate((noteId) => {
     location.hash = encodeURIComponent(noteId);
   }, id);
@@ -108,12 +146,384 @@ test('learning wiki draws the graph and opens a note', async ({ page }) => {
   await expect(page.locator('#note-body')).not.toBeEmpty();
 });
 
+/** The id of the first published note whose HTML matches. */
+async function findNote(
+  page: import('@playwright/test').Page,
+  pattern: RegExp,
+): Promise<string> {
+  const data = await page.locator('#wiki-data').textContent();
+  for (const { id, file } of JSON.parse(data!).notes) {
+    const note = await page.request.get(`/learning-wiki/notes/${file}.html`);
+    if (pattern.test(await note.text())) return id;
+  }
+  throw new Error(`No note matches ${pattern}`);
+}
+
+test.describe('learning wiki', () => {
+  type Page = import('@playwright/test').Page;
+
+  const openByHash = async (page: Page, id: string) => {
+    await page.evaluate((noteId) => {
+      location.hash = encodeURIComponent(noteId);
+    }, id);
+    await expect(page.locator('#note-title')).toHaveText(id);
+    await expect(page.locator('#note-body')).not.toBeEmpty();
+    await expect(page.locator('#note-body[aria-busy]')).toHaveCount(0);
+  };
+
+  const scrollTop = (page: Page) =>
+    page.locator('.right-panel-content').evaluate((el) => el.scrollTop);
+
+  test('loads with a hash that is not valid encoding', async ({ page }) => {
+    await page.goto('/learning-wiki/#100%');
+    await expect(page.locator('#graph-svg circle').first()).toBeAttached();
+    await expect(page.locator('#right-panel')).toBeHidden();
+  });
+
+  test('a heading link scrolls to its heading, and the next note starts at the top', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/learning-wiki/');
+    await openByHash(page, await findNote(page, /heading-link/));
+
+    const link = page.locator('#note-body .heading-link').last();
+    const slug = await link.getAttribute('data-heading');
+    await link.click();
+    await expect(page.locator(`#note-body [id="${slug}"]`)).toBeInViewport();
+    expect(await scrollTop(page)).toBeGreaterThan(0);
+
+    await openByHash(page, 'index');
+    expect(await scrollTop(page)).toBe(0);
+  });
+
+  test('the folder tree works from the keyboard', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    await page.locator('#sidebar-toggle').press('Enter');
+
+    const folder = page.locator('.tree-folder-label').first();
+    await folder.press('Enter');
+    await expect(folder).toBeFocused();
+    await expect(folder).toHaveAttribute('aria-expanded', 'true');
+
+    const note = page.locator('.tree-note').first();
+    const id = (await note.textContent())!;
+    await note.press('Enter');
+    await expect(page.locator('#note-title')).toHaveText(id);
+
+    const link = page.locator('#note-body a.wiki-link[href]').first();
+    const target = (await link.getAttribute('data-note-id'))!;
+    await link.press('Enter');
+    await expect(page.locator('#note-title')).toHaveText(target);
+    await expect(page.locator('.right-panel-content')).toBeFocused();
+
+    await page.locator('#close-btn').press('Enter');
+    await expect(note).toBeFocused();
+  });
+
+  test('the graph comes to rest after the sidebar opens', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    const layout = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll('#graph-svg g[transform]'), (g) =>
+          g.getAttribute('transform'),
+        ).join(),
+      );
+    const before = await layout();
+    await page.locator('#sidebar-toggle').click();
+    await expect.poll(layout).not.toBe(before);
+    await expect
+      .poll(async () => {
+        const first = await layout();
+        await page.waitForTimeout(200);
+        return first === (await layout());
+      })
+      .toBe(true);
+  });
+
+  test('medium screens browse notes in a drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('/learning-wiki/');
+    const toggle = page.getByRole('button', { name: 'Browse notes' });
+    const search = page.locator('#search');
+
+    await toggle.click();
+    await expect(search).toBeInViewport();
+    await toggle.click();
+    await expect(search).toBeHidden();
+
+    await toggle.click();
+    await search.fill('index');
+    await page.locator('.tree-note').first().click();
+    await expect(search).toBeHidden();
+    await expect(page.locator('#note-body')).toBeVisible();
+  });
+
+  test('the last of two quick picks wins', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    const [slow, fast] = await page
+      .locator('#mobile-note-items button')
+      .evaluateAll((items) => items.slice(0, 2).map((el) => el.textContent!));
+
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let first = true;
+    await page.route('**/learning-wiki/notes/*.html', async (route) => {
+      if (first) {
+        first = false;
+        await held;
+      }
+      await route.continue();
+    });
+
+    await page.evaluate((id) => (location.hash = encodeURIComponent(id)), slow);
+    await expect(page.locator('#note-body')).toContainText('Loading');
+    await openByHash(page, fast);
+    await expect(page.locator('#note-body[aria-busy]')).toHaveCount(0);
+    const shown = await page.locator('#note-body').innerHTML();
+
+    const late = page.waitForResponse('**/learning-wiki/notes/*.html');
+    release();
+    await late;
+    await expect(page.locator('#note-title')).toHaveText(fast);
+    expect(await page.locator('#note-body').innerHTML()).toBe(shown);
+  });
+
+  test('a note that fails to load can be retried', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    await page.route('**/learning-wiki/notes/*.html', (route) => route.abort());
+    await openByHash(page, 'index');
+    await expect(page.locator('#note-body')).toContainText(
+      'could not be loaded',
+    );
+    await page.unroute('**/learning-wiki/notes/*.html');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('#note-body .wiki-link').first()).toBeVisible();
+  });
+
+  test('phones list the notes and say when none match', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/learning-wiki/');
+    const search = page.locator('#mobile-search');
+    await search.fill('no such note');
+    await expect(page.locator('#mobile-note-items')).toContainText(
+      'No notes match',
+    );
+    await search.fill('');
+    await page.locator('.mobile-note-item').first().click();
+    await expect(page.locator('#note-body')).toBeVisible();
+  });
+});
+
 test('travel draws the map', async ({ page }) => {
   await page.goto('/travel/');
   await expect(page.locator('#us-map path').first()).toBeAttached();
 });
 
+test.describe('travel map', () => {
+  const map = (page: Page) => page.locator('#us-map');
+  const zoomOut = (page: Page) =>
+    page.getByRole('button', { name: 'Zoom out' });
+  const region = (page: Page, name: string) =>
+    page.getByRole('button', { name: `Zoom into ${name}` });
+  const dialog = (page: Page) => page.getByRole('dialog');
+
+  /** Waits out the zoom animation, then returns the zoom factor. */
+  const settledZoom = (page: Page) =>
+    map(page).evaluate(
+      (svg) =>
+        new Promise<number>((resolve) => {
+          const zoom = () => Number(svg.style.getPropertyValue('--k'));
+          let last = zoom();
+          let stillFrames = 0;
+          const check = () => {
+            stillFrames = zoom() === last ? stillFrames + 1 : 0;
+            last = zoom();
+            if (stillFrames < 10) requestAnimationFrame(check);
+            else resolve(last);
+          };
+          requestAnimationFrame(check);
+        }),
+    );
+
+  // Region centers can sit under a pin or a neighbor, so clicks are dispatched.
+  const drillInto = (page: Page, name: string) =>
+    region(page, name).dispatchEvent('click');
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  test('drills to a county and zooms back out one level at a time', async ({
+    page,
+  }) => {
+    await page.goto('/travel/');
+    await expect(zoomOut(page)).toBeHidden();
+
+    const zooms = [await settledZoom(page)];
+    for (const name of [
+      'United States of America',
+      'California',
+      'San Diego',
+    ]) {
+      await drillInto(page, name);
+      zooms.push(await settledZoom(page));
+    }
+    expect(zooms).toEqual([...zooms].sort((a, b) => a - b));
+
+    for (const zoom of zooms.slice(0, -1).reverse()) {
+      await zoomOut(page).click();
+      expect(await settledZoom(page)).toBeCloseTo(zoom);
+    }
+    await expect(zoomOut(page)).toBeHidden();
+  });
+
+  test('a second click mid-animation still zooms out to a full view', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/travel/');
+    await drillInto(page, 'United States of America');
+    const countryZoom = await settledZoom(page);
+    await zoomOut(page).click();
+    await settledZoom(page);
+
+    await page.evaluate(() => {
+      for (const kind of ['country', 'state']) {
+        document
+          .querySelector(`.${kind}.has-pin`)!
+          .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }
+    });
+    await settledZoom(page);
+    await zoomOut(page).click();
+    expect(await settledZoom(page)).toBeCloseTo(countryZoom);
+  });
+
+  test('activating a shallower region returns to its level', async ({
+    page,
+  }) => {
+    await page.goto('/travel/');
+    for (const name of [
+      'United States of America',
+      'California',
+      'San Diego',
+    ]) {
+      await drillInto(page, name);
+      await settledZoom(page);
+    }
+    await drillInto(page, 'United States of America');
+    await expect(map(page)).toHaveClass(/lod-country/);
+    await settledZoom(page);
+
+    await zoomOut(page).click();
+    expect(await settledZoom(page)).toBe(1);
+    await expect(zoomOut(page)).toBeHidden();
+  });
+
+  test('the keyboard drills in, opens a shop and gets its focus back', async ({
+    page,
+  }) => {
+    await page.goto('/travel/');
+    await region(page, 'United States of America').focus();
+    await page.keyboard.press('Enter');
+    await expect(zoomOut(page)).toBeFocused();
+    await settledZoom(page);
+
+    const pin = page.getByRole('button', { name: /^The Flower Pot Café/ });
+    await pin.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toHaveAccessibleName('The Flower Pot Café');
+    const closeButton = dialog(page).getByRole('button', { name: 'Close' });
+    await expect(closeButton).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(closeButton).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(closeButton).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(pin).toBeFocused();
+    await expect(zoomOut(page)).toBeVisible();
+  });
+
+  test.describe('on a phone', () => {
+    test.use({
+      viewport: { width: 375, height: 667 },
+      hasTouch: true,
+      isMobile: true,
+    });
+
+    test('opens framed on the shops, with the world one step out', async ({
+      page,
+    }) => {
+      await page.goto('/travel/');
+      await expect(zoomOut(page)).toBeVisible();
+      expect(await settledZoom(page)).toBeGreaterThan(1);
+
+      await zoomOut(page).tap();
+      expect(await settledZoom(page)).toBe(1);
+      await expect(zoomOut(page)).toBeHidden();
+    });
+
+    test('pins have 44px tap targets that do not overlap', async ({ page }) => {
+      await page.goto('/travel/');
+      const targets = await page
+        .locator('.pin:not(.clustered-hidden) .pin-hit')
+        .evaluateAll((circles) =>
+          circles.map((circle) => {
+            const { x, y, width } = circle.getBoundingClientRect();
+            return { x, y, width };
+          }),
+        );
+      expect(targets.length).toBeGreaterThan(1);
+      for (const [i, a] of targets.entries()) {
+        expect(a.width).toBeGreaterThanOrEqual(44);
+        for (const b of targets.slice(i + 1)) {
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.width);
+        }
+      }
+    });
+
+    test('a tap opens a shop and another closes it', async ({ page }) => {
+      await page.goto('/travel/');
+      await page.getByRole('button', { name: /^The Flower Pot Café/ }).tap();
+      await expect(dialog(page)).toBeVisible();
+      await dialog(page).getByRole('button', { name: 'Close' }).tap();
+      await expect(dialog(page)).toBeHidden();
+    });
+  });
+});
+
 test('quotes fills the cloud', async ({ page }) => {
   await page.goto('/quotes/');
   await expect(page.locator('#qc-world figure').first()).toBeAttached();
+});
+
+test('quotes render with fallback fonts and re-pack once the real ones arrive', async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/css',
+      headers: { 'access-control-allow-origin': '*' },
+      body: `@font-face { font-family: 'Lora'; src: url('https://fonts.gstatic.com/stalled.woff2'); }`,
+    }),
+  );
+  await page.route('https://fonts.gstatic.com/**', async (route) => {
+    await released;
+    await route.abort();
+  });
+
+  await page.goto('/quotes/', { waitUntil: 'domcontentloaded' });
+  const first = page.locator('#qc-world figure').first();
+  await expect(first).toBeVisible();
+
+  await first.evaluate((el) => el.setAttribute('data-first-pack', ''));
+  release();
+  await expect(page.locator('[data-first-pack]')).toHaveCount(0);
+  await expect(page.locator('#qc-world figure').first()).toBeVisible();
 });

@@ -1,8 +1,12 @@
+const email = 'g7xu@stanford.edu';
+
 export const author = {
   name: 'Guoxuan Xu',
-  displayName: 'Jason (Guoxuan) Xu',
   location: 'Stanford, CA',
-  email: 'g7xu@ucsd.edu',
+  email,
+  jobTitle: 'M.S. Computer Science Student',
+  affiliation: 'Stanford University',
+  alumniOf: 'University of California San Diego',
   avatar: '/images/bio-photo.png',
   favicon: '/images/bharal.png',
   links: [
@@ -23,9 +27,9 @@ export const author = {
       icon: 'file',
       url: '/files/Jason Xu CV.pdf',
     },
-    { label: 'Email', icon: 'email', url: 'mailto:g7xu@ucsd.edu' },
+    { label: 'Email', icon: 'email', url: `mailto:${email}` },
   ],
   siteTitle: 'Jason (Guoxuan) Xu',
   siteDescription:
-    'Personal website of Guoxuan Xu, Data Science student at UC San Diego. Projects, research, and learning resources.',
+    'Personal website of Guoxuan (Jason) Xu, M.S. Computer Science student at Stanford. Projects, notes, and a learning wiki.',
 };
