@@ -1,7 +1,5 @@
 // Coffee shops I've worked from, plotted on the /travel map.
-// Add a shop here; drop its photos in src/assets/travel/ named <id>-<n>.jpg
-// (see src/assets/travel/README.md). A missing file renders as an empty
-// hue-tinted frame — no build error.
+// Photo workflow: src/assets/travel/README.md
 
 interface Photo {
   /** Filename within src/assets/travel/; resolved at build to an optimized webp. */
