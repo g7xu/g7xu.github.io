@@ -19,11 +19,4 @@ export default [
       ...tseslint.configs.recommended.rules,
     },
   },
-  {
-    // Astro generates this file with a triple-slash reference to its own types.
-    files: ['src/env.d.ts'],
-    rules: {
-      '@typescript-eslint/triple-slash-reference': 'off',
-    },
-  },
 ];
