@@ -4,7 +4,8 @@ export interface Project {
   categories: string[];
   githubUrl: string;
   websiteUrl?: string;
-  imageUrl?: string;
+  /** Filename in `src/assets/projects/`. */
+  image?: string;
 }
 
 const allProjects: Project[] = [
@@ -14,7 +15,7 @@ const allProjects: Project[] = [
     categories: ['building-the-wheel'],
     githubUrl: 'https://github.com/g7xu/SHOPPING-CART',
     websiteUrl: 'https://g7xu.dev/SHOPPING-CART',
-    imageUrl: '/images/projects/shopping-cart.png',
+    image: 'shopping-cart.png',
   },
   {
     title: 'Product-Management-APP',
@@ -22,7 +23,7 @@ const allProjects: Project[] = [
     categories: ['building-the-wheel'],
     githubUrl: 'https://github.com/g7xu/Product-Management-APP',
     websiteUrl: 'https://g7xu.dev/Product-Management-APP/',
-    imageUrl: '/images/projects/product-management.png',
+    image: 'product-management.png',
   },
   {
     title: 'Task-Management-APP',
@@ -30,7 +31,7 @@ const allProjects: Project[] = [
     categories: ['building-the-wheel'],
     githubUrl: 'https://github.com/g7xu/Task-Management-APP',
     websiteUrl: 'https://g7xu.dev/Task-Management-APP/',
-    imageUrl: '/images/projects/task-management.png',
+    image: 'task-management.png',
   },
   {
     title: 'guoxuan-devKit',
@@ -47,7 +48,7 @@ const allProjects: Project[] = [
     categories: ['spotlight', 'data-science'],
     githubUrl: 'https://github.com/dstl-lab/Code-Comprehension-User-Study',
     websiteUrl: 'https://g7xu.dev/Code-Comprehension-User-Study/',
-    imageUrl: '/images/projects/im-not-sure-but.png',
+    image: 'im-not-sure-but.png',
   },
   {
     title: 'ICU Sepsis Decision Support',
@@ -56,7 +57,7 @@ const allProjects: Project[] = [
     categories: ['spotlight', 'full-stack-applications'],
     githubUrl: 'https://github.com/g7xu/icu-sepsis-decision-support',
     websiteUrl: 'https://icu-sepsis-detect.g7xu.dev/',
-    imageUrl: '/images/projects/icu-sepsis.png',
+    image: 'icu-sepsis.png',
   },
   {
     title: 'Data_vis_LSUS',
@@ -64,7 +65,7 @@ const allProjects: Project[] = [
       'Data visualization exploring how sunshine impacts life expectancy in US',
     categories: ['data-science'],
     githubUrl: 'https://github.com/g7xu/Data_vis_LSUS',
-    imageUrl: '/images/projects/data-vis-lsus.png',
+    image: 'data-vis-lsus.png',
   },
   {
     title: 'Secret Life of Blood Glucose',
@@ -73,7 +74,7 @@ const allProjects: Project[] = [
     categories: ['spotlight', 'data-science'],
     githubUrl: 'https://github.com/g7xu/secret-life-of-blood-glucose',
     websiteUrl: 'https://g7xu.dev/secret-life-of-blood-glucose/',
-    imageUrl: '/images/projects/secret-life-of-blood-glucose.png',
+    image: 'secret-life-of-blood-glucose.png',
   },
   {
     title: 'CellMaker_DataParser',
@@ -81,7 +82,7 @@ const allProjects: Project[] = [
       'Data parser that converts raw CellMarker data to JSON format. Used in production in mygene.info',
     categories: ['data-science'],
     githubUrl: 'https://github.com/g7xu/CellMaker_DataParser',
-    imageUrl: '/images/projects/cellmaker-dataparser.png',
+    image: 'cellmaker-dataparser.png',
   },
   {
     title: 'Dual-Lens',
@@ -89,7 +90,7 @@ const allProjects: Project[] = [
       'Data visualization demonstrating deceptive vs earnest techniques. Top 5% project in class',
     categories: ['data-science'],
     githubUrl: 'https://github.com/g7xu/Dual-Lens',
-    imageUrl: '/images/projects/dual-lens.png',
+    image: 'dual-lens.png',
   },
 ];
 

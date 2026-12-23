@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import { author as siteAuthor } from '../data/author';
 import BaseLayout from './BaseLayout.astro';
 import Bi from '../components/Bi.astro';
 import { formatDate } from '../utils/date';
@@ -13,7 +15,7 @@ interface Props {
   date: string;
   category: string;
   coverImage?: string;
-  author: { name: string; avatar: string };
+  author: { name: string };
 }
 
 const { title, titleAlt, excerpt, date, category, coverImage, author } =
@@ -34,7 +36,16 @@ const { title, titleAlt, excerpt, date, category, coverImage, author } =
       </h1>
       {excerpt && <p class="blog-post-excerpt">{excerpt}</p>}
       <div class="blog-post-meta">
-        <img src={author.avatar} alt={author.name} class="blog-post-avatar" />
+        <Image
+          src={siteAuthor.avatar}
+          alt={author.name}
+          class="blog-post-avatar"
+          width={26}
+          height={26}
+          densities={[2, 3]}
+          fit="cover"
+          format="webp"
+        />
         <span>{author.name}</span>
         <time datetime={date}>{formatDate(date, 'long')}</time>
       </div>

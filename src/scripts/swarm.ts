@@ -1,43 +1,59 @@
 /**
  * First-visit swarm: a crowd of named cursors builds the page in front of the
- * visitor, once, as a guided tour. Whether it runs at all is decided before
- * first paint by the inline gate in BaseLayout, which sets `html.swarm-live`
- * only when the visitor has not seen it and allows motion. This module does
- * the rest: define the element, lock the page, start the page swarm, pan the
- * window slowly down to the end of the page while the swarm builds whatever
- * the window shows, wait for its cursors to leave, glide back to the top,
- * build the header last, and hand the page back. The visitor watches;
- * Escape or the Skip button ends the tour on the finished page.
+ * visitor, once, as a short guided tour. This header is where the design is
+ * explained; the other files hold only what is local to them.
  *
- * The element is defined only on a live visit. Once defined, <cursor-swarm>
- * hides its content as soon as it connects, even with trigger="manual", so on
- * every other visit it must stay an unknown element that renders its children
- * as plain markup. A no-JS visitor gets the same plain markup.
+ * - BaseLayout wraps the page in one <cursor-swarm> and the header in a second,
+ *   and its inline gate decides before first paint whether the tour runs.
+ *   `?swarm` in the URL forces it, stored flag or not.
+ * - `html.swarm-live` is set for as long as the tour owns the page.
+ *   `html.swarm-arming` hides the content until the page swarm starts.
+ *   `html.swarm-done` stays behind after a tour (styles/swarm.css).
+ * - The page swarm builds whatever the window shows while the window pans down.
+ *   Then the window glides back up and the header is built last, because a
+ *   sticky bar being drawn while the page moves under it looks wrong. The
+ *   visitor gets the page back as the header starts.
+ * - Escape, the Skip button, a press, or any attempt to scroll ends the tour on
+ *   the finished page.
+ * - If the tour cannot start, the page is shown as on any other visit. The gate
+ *   covers a module that never runs or an import that hangs; this module covers
+ *   an import that fails.
  *
- * `?swarm` in the URL forces a run regardless of the stored flag.
+ * The element is defined only for a tour. Once defined, <cursor-swarm> hides
+ * its content as soon as it connects, even with trigger="manual", so on every
+ * other visit it must stay an unknown element that renders its children as
+ * plain markup. A no-JS visitor gets the same plain markup.
  */
 import type { CursorSwarm } from 'cursor-swarm';
 import { SWARM_CREW } from '../data/swarm';
 
 const SWARM_SEEN_KEY = 'swarm-seen';
 
-/** The pan down the page, in pixels per second, bounded so a short page is
- * not over in a blink and a long phone page does not take a minute. */
-const PAN_PX_PER_S = 70;
-const PAN_MIN_S = 12;
-const PAN_MAX_S = 30;
-/** How long to wait at the bottom for the page swarm to finish on its own
- * before finishing it for it, in case some task never became buildable. */
-const SETTLE_MS = 8000;
+const PAN_MS = 4000;
+const GLIDE_MS = 800;
+/** Cap on the wait for the page swarm to finish once the pan has ended. */
+const SETTLE_MS = 2500;
+/** A tap's click can trail the end of the press by up to about this long. */
+const CLICK_LAG_MS = 350;
+
+const SCROLL_KEYS = [
+  ' ',
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+];
 
 const root = document.documentElement;
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 /** Linear in the middle, eased over the first and last tenth. */
 const easeEnds = (t: number) => {
-  if (t < 0.1) return (t * t) / 0.2;
-  if (t > 0.9) return 1 - ((1 - t) * (1 - t)) / 0.2;
-  return 0.05 + (t - 0.1) * (0.9 / 0.8);
+  if (t < 0.1) return (t * t) / 0.18;
+  if (t > 0.9) return 1 - ((1 - t) * (1 - t)) / 0.18;
+  return (t - 0.05) / 0.9;
 };
 
 /** `count` distinct names from the crew, in random order. */
@@ -50,131 +66,147 @@ function pickCrew(count: number): string[] {
   return pool.slice(0, count);
 }
 
-type Tour = { cancelled: boolean };
-
-/** Scroll the window to `top`, slower the further it is, 1.2 s to 3.2 s. */
-function glideTo(top: number, tour: Tour): Promise<void> {
-  return new Promise((resolve) => {
-    const from = scrollY;
-    const distance = top - from;
-    const ms = Math.min(3200, Math.max(1200, Math.abs(distance) * 1.4));
-    const t0 = performance.now();
-    const step = (now: number) => {
-      if (tour.cancelled) return resolve();
-      const t = Math.min(1, (now - t0) / ms);
-      scrollTo(0, from + distance * easeInOut(t));
-      if (t < 1) requestAnimationFrame(step);
-      else resolve();
-    };
-    requestAnimationFrame(step);
-  });
-}
-
-/** Pan from the top to the end of the page at a steady pace. */
-function panDown(tour: Tour): Promise<void> {
-  return new Promise((resolve) => {
-    const end = root.scrollHeight - innerHeight;
-    const seconds = Math.min(
-      PAN_MAX_S,
-      Math.max(PAN_MIN_S, end / PAN_PX_PER_S),
-    );
-    const t0 = performance.now();
-    const step = (now: number) => {
-      if (tour.cancelled) return resolve();
-      const t = Math.min(1, (now - t0) / (seconds * 1000));
-      scrollTo(0, end * easeEnds(t));
-      if (t < 1) requestAnimationFrame(step);
-      else resolve();
-    };
-    requestAnimationFrame(step);
-  });
-}
-
-function ended(el: CursorSwarm): Promise<void> {
-  return new Promise((resolve) => {
-    if (el.state === 'done') resolve();
-    else el.addEventListener('swarmend', () => resolve(), { once: true });
-  });
-}
-
-/** Resolve when `el` ends, or finish it after `ms` if it has not. */
-function endedWithin(el: CursorSwarm, ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => el.finish(), ms);
-    ended(el).then(() => {
-      clearTimeout(timer);
-      resolve();
-    });
-  });
-}
-
-async function run() {
-  const swarms = [...document.querySelectorAll('cursor-swarm')];
-  if (!swarms.length || !root.classList.contains('swarm-live')) return;
-
-  await import('cursor-swarm');
-  await customElements.whenDefined('cursor-swarm');
-
+function markSeen() {
   try {
     localStorage.setItem(SWARM_SEEN_KEY, '1');
   } catch {
     // Private mode or blocked storage: the swarm simply plays again next time.
   }
+}
 
-  // The same crew works the whole page view.
-  const crew = pickCrew(swarms[0].cursors);
-  for (const el of swarms) el.names = crew;
+function scrollWindow(
+  top: number,
+  ms: number,
+  ease: (t: number) => number,
+  signal: AbortSignal,
+): Promise<void> {
+  return new Promise((resolve) => {
+    const from = scrollY;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (signal.aborted) return resolve();
+      const t = Math.min(1, Math.max(0, (now - t0) / ms));
+      scrollTo(0, from + (top - from) * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+      else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+}
 
-  // The outermost swarm is the page; the nested ones are built last, after
-  // the window is back at the top (data/swarm.ts).
+/** Resolve once everything in `el` is built; its cursors may still be leaving. */
+function built(el: CursorSwarm): Promise<void> {
+  return new Promise((resolve) => {
+    if (el.state === 'finale' || el.state === 'done') return resolve();
+    const timer = setTimeout(() => el.finish(), SETTLE_MS);
+    el.addEventListener(
+      'swarmcomplete',
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/** Show `el` finished. An idle element ignores finish() and would still hide
+ * its content a frame later, so it is started first. */
+function settle(el: CursorSwarm) {
+  if (el.state === 'idle') el.play();
+  el.finish();
+}
+
+async function run() {
+  const swarms = [...document.querySelectorAll('cursor-swarm')];
   const page = swarms.find((el) => !el.parentElement?.closest('cursor-swarm'));
-  if (!page) return;
-  const atEnd = swarms.filter((el) => el !== page);
+  if (!page || !root.classList.contains('swarm-live')) return;
+  const header = swarms.find((el) => el !== page);
   const skipButton = document.querySelector<HTMLElement>('.swarm-skip');
-  const tour: Tour = { cancelled: false };
 
-  // While the tour runs the page is inert: no focus, no clicks, no key
-  // scrolling. Pointer position still reaches the cursors through window
-  // events, so the finale can gather around it.
-  page.inert = true;
+  const tour = new AbortController();
+  const { signal } = tour;
   const unlock = () => {
+    tour.abort();
     page.inert = false;
+    root.classList.remove('swarm-arming');
     root.classList.replace('swarm-live', 'swarm-done');
     skipButton?.remove();
   };
   const skip = () => {
-    if (tour.cancelled) return;
-    tour.cancelled = true;
-    for (const el of swarms) if (el.state !== 'done') el.finish();
+    if (signal.aborted) return;
+    markSeen();
+    // Not defined yet: run() settles them when the import lands.
+    if (customElements.get('cursor-swarm')) swarms.forEach(settle);
     scrollTo(0, 0);
     unlock();
   };
-  skipButton?.addEventListener('click', skip);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') skip();
-  });
-
-  // Each element hides its own content on the frame after it connects; the
-  // arming class (swarm.css) covers the gap until then, and comes off one
-  // frame after the page swarm starts so the header is hidden too.
-  document.addEventListener(
-    'swarmstart',
-    () => {
-      requestAnimationFrame(() => root.classList.remove('swarm-arming'));
+  // The click that follows a press must not land on whatever the finished
+  // page has under the pointer, so the page stays inert until it has passed.
+  const skipByPress = () => {
+    if (signal.aborted) return;
+    skip();
+    page.inert = true;
+    const release = () =>
+      setTimeout(() => {
+        page.inert = false;
+      }, CLICK_LAG_MS);
+    window.addEventListener('pointerup', release, { once: true });
+    window.addEventListener('pointercancel', release, { once: true });
+  };
+  window.addEventListener('pointerdown', skipByPress, { signal });
+  window.addEventListener('touchstart', skip, { signal, passive: true });
+  window.addEventListener('wheel', skip, { signal, passive: true });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' || SCROLL_KEYS.includes(e.key)) skip();
     },
-    { once: true },
+    { signal },
   );
+  // Reached by Enter; every other way of pressing it is covered already.
+  skipButton?.addEventListener('click', skip, { signal });
 
+  try {
+    await import('cursor-swarm');
+  } catch (error) {
+    console.warn('Intro skipped: cursor-swarm failed to load.', error);
+    tour.abort();
+    root.classList.remove('swarm-live', 'swarm-arming');
+    return;
+  }
+  // Skipped, or given up on by the gate, while the import was in flight.
+  if (!root.classList.contains('swarm-live')) {
+    tour.abort();
+    swarms.forEach(settle);
+    return;
+  }
+  markSeen();
+
+  const crew = pickCrew(page.cursors);
+  for (const el of swarms) el.names = crew;
+
+  // No focus and no clicks during the tour. Pointer position still reaches the
+  // cursors through window events.
+  page.inert = true;
   page.play();
-  await panDown(tour);
-  if (tour.cancelled) return;
-  await endedWithin(page, SETTLE_MS);
-  if (tour.cancelled) return;
-  await glideTo(0, tour);
-  if (tour.cancelled) return;
-  for (const el of atEnd) el.play();
-  await Promise.all(atEnd.map(ended));
-  if (!tour.cancelled) unlock();
+  // One frame later the header has hidden itself too.
+  requestAnimationFrame(() => root.classList.remove('swarm-arming'));
+
+  // With scope="viewport" nothing in the bottom strip of the window is ever
+  // built, and the end of the page cannot scroll out of that strip.
+  setTimeout(() => {
+    page.scope = 'all';
+  }, PAN_MS * 0.6);
+  const end = root.scrollHeight - innerHeight;
+  await scrollWindow(end, PAN_MS, easeEnds, signal);
+  if (signal.aborted) return;
+  await built(page);
+  if (signal.aborted) return;
+  await scrollWindow(0, GLIDE_MS, easeInOut, signal);
+  if (signal.aborted) return;
+  header?.play();
+  unlock();
 }
 
 run();

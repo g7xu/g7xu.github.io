@@ -18,9 +18,8 @@ const blog = defineCollection({
     author: z
       .object({
         name: z.string(),
-        avatar: z.string(),
       })
-      .default({ name: 'Jason Xu', avatar: '/images/bio-photo.png' }),
+      .default({ name: 'Jason Xu' }),
     draft: z.boolean().default(false),
   }),
 });

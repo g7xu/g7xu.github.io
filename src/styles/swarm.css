@@ -1,29 +1,18 @@
 /* ============================================
-   First-visit swarm tour (see src/scripts/swarm.ts).
-   Every rule is scoped to html.swarm-live, which exists only for the one
-   page view where the cursors actually build the page, or to the class the
-   tour leaves behind (swarm-done).
+   First-visit swarm tour. How it works, and what each html.swarm-*
+   class means: src/scripts/swarm.ts.
    ============================================ */
 
-/* No flash of finished content between first paint and the moment the
-   element takes over hiding (swarmstart). Both classes come from the gate;
-   swarm.ts drops swarm-arming at swarmstart. Without JS neither class is
-   ever set, so content stays visible. */
 html.swarm-arming cursor-swarm > * {
   visibility: hidden;
 }
 
-/* The tour drives the window; the visitor only watches. overflow: hidden
-   stops wheel and key scrolling but still lets scripts/swarm.ts scroll, and
-   touch-action covers phones, where overflow alone does not. */
+/* Keeps the scrollbar out of the visitor's hands; scripts can still scroll. */
 html.swarm-live {
   overflow: hidden;
 }
-html.swarm-live body {
-  touch-action: none;
-}
 
-/* The header's own swarm. Two things about its box:
+/* Two things about this box:
    - A sticky element only sticks within its parent, and this wrapper is the
      navbar's parent, so the wrapper takes over the sticking (same offset and
      layer as .navbar in navbar.css).
@@ -43,9 +32,8 @@ html.swarm-live body {
   pointer-events: auto;
 }
 
-/* The one control that stays usable during the tour. It sits outside the
-   swarm element so the cursors never try to build it, and above the cursor
-   layer (which sits at z-index 2147483000). */
+/* Sits outside the swarm element, so the cursors never try to build it, and
+   stacks over their layer. */
 .swarm-skip {
   position: fixed;
   right: 1rem;
@@ -79,6 +67,7 @@ html:is(.swarm-live, .swarm-done) .sidebar-location,
 html:is(.swarm-live, .swarm-done) .sidebar-link,
 html:is(.swarm-live, .swarm-done) .home-hero__lead,
 html:is(.swarm-live, .swarm-done) .home-hero__body,
+html:is(.swarm-live, .swarm-done) .home-hero__schedule,
 html:is(.swarm-live, .swarm-done) .project-section,
 html:is(.swarm-live, .swarm-done) .project-item {
   animation: none;

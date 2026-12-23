@@ -49,7 +49,7 @@ A husky pre-commit hook runs `lint-staged` (eslint + prettier on staged files).
 
 ```
 ├── src/
-│   ├── assets/travel/   # Coffee-shop photos (optimized at build)
+│   ├── assets/          # Coffee-shop photos and project images (optimized at build)
 │   ├── components/      # Reusable Astro components
 │   ├── content/blog/    # Blog posts (Markdown content collection)
 │   ├── data/            # Site content as typed data

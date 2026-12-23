@@ -15,10 +15,8 @@ interface Props {
   /** Per-page color theme (sets `data-theme` on <body>). See global.css. */
   theme?: string;
   /**
-   * Wrap the page in <cursor-swarm> so a crowd of cursors builds it on the
-   * visitor's first view (data/swarm.ts). The page must also import
-   * `scripts/swarm.ts` and `styles/swarm.css`; this layout only renders the
-   * elements and decides, before paint, whether they will run.
+   * Play the first-visit tour (scripts/swarm.ts). The page must also import
+   * `scripts/swarm.ts` and `styles/swarm.css`.
    */
   swarm?: boolean;
 }
@@ -26,24 +24,28 @@ interface Props {
 const {
   title = author.siteTitle,
   description = author.siteDescription,
-  image = '/images/bio-photo.png',
+  image = author.avatar.src,
   theme = 'workshop',
   swarm = false,
 } = Astro.props;
 
-// Runs inline in <head>, before first paint: html.swarm-live gates every
-// swarm style and the module script, so the first-visit / reduced-motion
-// decision cannot wait for a module that loads after the page has rendered.
-// `?swarm` in the URL forces a run. Blocked storage means no swarm at all.
+// Inline in <head> because a module would decide after the page had painted.
+// Blocked storage means no tour at all. The timeout shows the page if the tour
+// has not started by then; a tour that has started no longer has swarm-arming.
+const SWARM_START_LIMIT_MS = 4000;
 const SWARM_GATE = `try {
   var forced = location.search.indexOf('swarm') !== -1;
   var seen = localStorage.getItem('swarm-seen');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if ((forced || !seen) && !still) document.documentElement.classList.add('swarm-live', 'swarm-arming');
+  if ((forced || !seen) && !still) {
+    var classes = document.documentElement.classList;
+    classes.add('swarm-live', 'swarm-arming');
+    setTimeout(function () {
+      if (classes.contains('swarm-arming')) classes.remove('swarm-live', 'swarm-arming');
+    }, ${SWARM_START_LIMIT_MS});
+  }
 } catch (_) {}`;
 
-// Shell is the custom element on swarm pages and nothing at all elsewhere.
-// The header gets a swarm of its own so it is built last of all.
 const Shell = swarm ? 'cursor-swarm' : Fragment;
 const HeaderShell = swarm ? 'cursor-swarm' : Fragment;
 

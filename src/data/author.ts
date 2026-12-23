@@ -1,3 +1,5 @@
+import avatar from '../assets/bio-photo.png';
+
 const email = 'g7xu@stanford.edu';
 
 export const author = {
@@ -7,7 +9,7 @@ export const author = {
   jobTitle: 'M.S. Computer Science Student',
   affiliation: 'Stanford University',
   alumniOf: 'University of California San Diego',
-  avatar: '/images/bio-photo.png',
+  avatar,
   favicon: '/images/bharal.png',
   links: [
     { label: 'GitHub', icon: 'github', url: 'https://github.com/g7xu' },
