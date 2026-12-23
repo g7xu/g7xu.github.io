@@ -13,7 +13,7 @@ const personSchema = {
   '@type': 'Person',
   name: author.name,
   url: siteUrl,
-  image: `${siteUrl}${author.avatar}`,
+  image: `${siteUrl}${author.avatar.src}`,
   description: author.siteDescription,
   email: author.email,
   jobTitle: author.jobTitle,

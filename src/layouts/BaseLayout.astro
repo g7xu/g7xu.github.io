@@ -24,7 +24,7 @@ interface Props {
 const {
   title = author.siteTitle,
   description = author.siteDescription,
-  image = '/images/bio-photo.png',
+  image = author.avatar.src,
   theme = 'workshop',
   swarm = false,
 } = Astro.props;

@@ -1,15 +1,12 @@
 ---
 import { Image } from 'astro:assets';
-// A copy of author.avatar, which has to stay in public/: og:image, JSON-LD and
-// the blog need a fixed URL, and files there cannot be optimized.
-import avatar from '../assets/bio-photo.png';
 import { author } from '../data/author';
 import { socialIcon } from '../data/socialIcons';
 ---
 
 <div class="sidebar-author">
   <Image
-    src={avatar}
+    src={author.avatar}
     alt={author.name}
     class="sidebar-avatar"
     width={110}
