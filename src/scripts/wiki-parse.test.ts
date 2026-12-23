@@ -6,13 +6,25 @@ import {
   encodeHash,
   extractGraph,
   extractMath,
+  idFromHash,
   linkedNotes,
   maskCode,
-  restoreMath,
   slugifyHeading,
 } from './wiki-parse';
 
 const note = (id: string, content: string) => ({ id, folder: '', content });
+
+describe('idFromHash', () => {
+  it('reads back what encodeHash wrote', () => {
+    const id = "Kleene's — 100% & 复盘 #1";
+    expect(idFromHash(encodeHash(id))).toBe(id);
+  });
+
+  it('treats an empty or malformed hash as no note', () => {
+    expect(idFromHash('')).toBe('');
+    expect(idFromHash('#100%')).toBe('');
+  });
+});
 
 describe('slugifyHeading', () => {
   it('lowercases, drops punctuation and hyphenates whitespace', () => {
@@ -123,7 +135,7 @@ describe('extractGraph', () => {
   });
 });
 
-describe('extractMath and restoreMath', () => {
+describe('extractMath', () => {
   it('collects display math before inline math', () => {
     const { blocks, text } = extractMath('a $x+y$ b $$ z $$');
     expect(blocks).toEqual([
@@ -140,13 +152,6 @@ describe('extractMath and restoreMath', () => {
   it('keeps matrix separators intact for KaTeX', () => {
     const tex = '\\begin{matrix} a & b \\\\ c & d \\end{matrix}';
     expect(extractMath(`$$${tex}$$`).blocks[0].tex).toBe(tex);
-  });
-
-  it('renders each slot back as KaTeX markup', () => {
-    const { text, blocks } = extractMath('$x$ and $$y$$');
-    const html = restoreMath(text, blocks);
-    expect(html).toContain('class="katex"');
-    expect(html).toContain('katex-display');
   });
 });
 
