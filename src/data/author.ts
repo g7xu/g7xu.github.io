@@ -1,4 +1,4 @@
-const email = 'g7xu@ucsd.edu';
+const email = 'g7xu@stanford.edu';
 
 export const author = {
   name: 'Guoxuan Xu',
