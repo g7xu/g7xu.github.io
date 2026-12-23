@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 An **Astro** static site at [g7xu.dev](https://g7xu.dev). File layout, install, and the command list live in `README.md`; this file holds only what the code does not say for itself.
 
+The site has three goals, listed under "What this site is for" in `README.md`. Weigh every content and design change against them.
+
 ## Commands
 
 Scripts are listed in `package.json` and `README.md`. Three things they don't say:
