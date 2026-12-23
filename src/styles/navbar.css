@@ -52,29 +52,17 @@
 .navbar-link {
   text-decoration: none;
   font-size: 0.95rem;
-  color: var(--fg-muted);
   font-weight: 500;
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
 }
 
-.navbar-link:hover {
-  color: var(--fg);
-}
-
-.navbar-link--active {
-  color: var(--fg);
-  border-bottom-color: var(--accent);
-}
-
-/* Icon tabs: a pill that expands on hover to reveal the tab's label.
-   Because the nav is right-anchored, expanding pushes the hovered icon left
-   while its label fills in to the right. */
+/* Icon tabs: pills whose labels are always shown on wide screens. On narrower
+   ones a pill expands on hover to reveal its label; because the nav is
+   right-anchored, that pushes the hovered icon left while the label fills in to
+   the right. */
 .navbar-link--icon {
   display: inline-flex;
   align-items: center;
   padding: 7px 11px;
-  border-bottom: none;
   border-radius: 999px;
   color: var(--nav-muted);
   white-space: nowrap;
@@ -115,7 +103,7 @@
   opacity: 1;
 }
 
-/* Active tab: rust pill that always shows its label ("you are here"). */
+/* Active tab: accent pill that shows its label ("you are here"). */
 .navbar-link--icon.navbar-link--active {
   color: var(--nav-accent);
   background: var(--nav-accent-soft);
@@ -124,6 +112,14 @@
   max-width: 9rem;
   margin-left: 8px;
   opacity: 1;
+}
+
+@media (min-width: 769px) {
+  .navbar-label {
+    max-width: 9rem;
+    margin-left: 8px;
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,7 +145,7 @@
 }
 
 /* Narrow phones: labels never expand (the pill's tint still marks the active
-   tab), so brand + all five icons fit without horizontal overflow at 320px. */
+   tab), so the brand and every icon fit without horizontal overflow at 320px. */
 @media (max-width: 520px) {
   .navbar-inner {
     padding: 0 0.75rem;

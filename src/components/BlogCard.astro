@@ -1,8 +1,12 @@
 ---
-import { hasHan } from '../utils/lang';
+import Bi from './Bi.astro';
+import { formatDate } from '../utils/date';
+import { hasHan, titlePair } from '../utils/lang';
 
 interface Props {
   title: string;
+  /** Makes a note's title a bilingual toggle. Unused for essays, whose title is a link. */
+  titleAlt?: string;
   excerpt?: string;
   format: 'essay' | 'note';
   date: string;
@@ -10,18 +14,11 @@ interface Props {
   slug: string;
 }
 
-const { title, excerpt, format, date, category, slug } = Astro.props;
+const { title, titleAlt, excerpt, format, date, category, slug } = Astro.props;
 const hasNoteContent = Astro.slots.has('default');
 
-// The listing shows a post's default-language title without a toggle; tagging
-// it keeps Chinese titles on the CJK stack and out of an English screen reader.
+// Keeps a Chinese title on the CJK stack and out of an English screen reader.
 const titleLang = hasHan(title) ? 'zh-Hans' : undefined;
-
-const formattedDate = new Date(date).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-});
 ---
 
 <li
@@ -30,7 +27,7 @@ const formattedDate = new Date(date).toLocaleDateString('en-US', {
   data-format={format}
 >
   <time datetime={date} class="blog-list__date">
-    {formattedDate}
+    {formatDate(date, 'short')}
   </time>
   <div class="blog-list__body">
     <h2 class="blog-list__title">
@@ -38,6 +35,8 @@ const formattedDate = new Date(date).toLocaleDateString('en-US', {
         <a href={`/blog/${slug}/`} lang={titleLang}>
           {title}
         </a>
+      ) : titleAlt ? (
+        <Bi {...titlePair(title, titleAlt)} />
       ) : (
         <span lang={titleLang}>{title}</span>
       )}

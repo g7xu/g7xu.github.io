@@ -1,3 +1,26 @@
+/* Capping the range at 700 makes heavier requests render as 700. The Greek
+   subset covers wiki prose; unicode-range keeps other pages from fetching it. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/manrope/latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/manrope/greek.woff2') format('woff2');
+  unicode-range:
+    U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
 /* ============================================
    Design tokens — Workshop palette
    See CLAUDE.md → Design System for the rules.
@@ -11,7 +34,7 @@
   --link: #0f172a;
   --link-hover: #475569;
   --accent: #c2410c;
-  --accent-ink: #2f5f8f; /* quotes theme + anything that points at it */
+  --accent-ink: #2f5f8f;
   /* --fg-muted at 14% and 24% — the bilingual toggle's resting and hover mark.
      Kept off --accent so a marked phrase reads as the page holding its own
      text, not as a second accent competing with the nav indicator. */
@@ -27,24 +50,20 @@
 
   --text-base: 17px;
   --leading: 1.55;
-  --measure: 62ch;
 }
 
 /* ============================================
    Per-page navbar themes — set via <body data-theme="…">.
-   A theme block overrides the --nav-* group; the navbar's surface and
-   pill rules read those (its link text also reads --fg/--fg-muted/--accent),
-   so the bar adopts each page's palette. Adding a theme = one block +
-   `theme="…"` on BaseLayout.
+   See CLAUDE.md → Themes.
    ============================================ */
 :root,
 [data-theme='workshop'] {
-  --nav-bg: var(--bg); /* #f8fafc slate */
-  --nav-fg: var(--fg); /* #0f172a */
-  --nav-muted: var(--fg-muted); /* #64748b */
-  --nav-accent: var(--accent); /* #c2410c rust */
-  --nav-accent-soft: rgba(194, 65, 12, 0.12);
-  --nav-border: var(--border); /* hairline */
+  --nav-bg: var(--bg);
+  --nav-fg: var(--fg);
+  --nav-muted: var(--fg-muted);
+  --nav-accent: var(--accent);
+  --nav-accent-soft: rgba(194, 65, 12, 0.06);
+  --nav-border: var(--border);
 }
 
 /* Quotes: same slate surface as the workshop, but the accent shifts from
@@ -53,7 +72,7 @@
 [data-theme='quotes'] {
   --accent: var(--accent-ink);
   --nav-accent: var(--accent-ink);
-  --nav-accent-soft: rgba(47, 95, 143, 0.12);
+  --nav-accent-soft: rgba(47, 95, 143, 0.06);
 }
 
 [data-theme='coffee'] {
@@ -66,10 +85,8 @@
     #faf5ec 52%,
     #e9dcc6 100%
   );
-  --nav-fg: #3a2a1d; /* espresso */
-  --nav-muted: #8a7359; /* coffee */
-  --nav-accent: #c2410c; /* warm rust */
-  --nav-accent-soft: rgba(194, 65, 12, 0.12);
+  --nav-fg: #3a2a1d;
+  --nav-muted: #846e55;
   --nav-border: transparent; /* no divider → blends into the page */
 }
 
@@ -183,13 +200,7 @@ pre {
 
 /* ============================================
    Bilingual toggle
-   Hand-authored en/zh pairs; a click swaps the visible text with
-   data-alt (see src/scripts/bilingual.ts). Both variants are plain
-   text — the swap replaces textContent, so nested markup is lost.
-
-   inline-block is what lets the swap animate, and it costs the span
-   the ability to break across lines: keep phrases short enough to sit
-   on one.
+   Behavior and authoring rules: src/scripts/bilingual.ts.
    ============================================ */
 .bilingual {
   cursor: pointer;

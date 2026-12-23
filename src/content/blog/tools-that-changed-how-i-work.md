@@ -3,9 +3,6 @@ title: 'Tools That Changed How I Work'
 excerpt: 'A roundup of the software, workflows, and mental models that dramatically improved my productivity as a data scientist and engineer.'
 date: '2026-01-15'
 category: 'Tools'
-author:
-  name: 'Jason Xu'
-  avatar: '/images/bio-photo.png'
 draft: true
 ---
 

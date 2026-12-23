@@ -38,7 +38,7 @@ Values live in the stylesheet; these are the roles.
 - `--border` — hairlines
 - `--link` matches body text and is underlined; `--link-hover` lightens it
 - `--accent` — warm rust, used sparingly (current-page nav indicator)
-- `--text-base`, `--leading`, `--measure` — layout-load-bearing; don't retune casually
+- `--text-base`, `--leading` — layout-load-bearing; don't retune casually
 
 ### Themes
 
@@ -46,7 +46,7 @@ Values live in the stylesheet; these are the roles.
 
 ### Typography
 
-- Body & headings: **Manrope** (Google Fonts, variable), loaded via `<link>` in `BaseLayout.astro`.
+- Body & headings: **Manrope** (variable, weights 400–700), self-hosted from `src/assets/fonts/manrope/`: `@font-face` in `global.css`, preloaded in `BaseLayout.astro`. Only the Latin and Greek subsets are bundled.
 - Body 400 weight with `font-feature-settings: 'liga', 'calt'` and `font-optical-sizing: auto`.
 - Heading weights: h1 = 700, h2 = 600, h3 = 500, slight negative letter-spacing.
 - Mono: `ui-monospace, 'JetBrains Mono', 'Fira Code', monospace`

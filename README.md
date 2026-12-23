@@ -39,7 +39,7 @@ CI runs these before build — a locally-passing `npm run build` can still fail 
 npm run format:check   # prettier
 npm run lint           # eslint + design rules
 npm run check          # astro check (types)
-npm test               # vitest (wiki parsing)
+npm test               # vitest (wiki parsing, dates, titles)
 npm run test:e2e       # playwright page smoke tests; PR checks only, needs a build first
 ```
 

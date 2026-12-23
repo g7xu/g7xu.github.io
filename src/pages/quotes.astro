@@ -2,8 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { quotes } from '../data/quotes';
 import '../styles/quote-cloud.css';
-
-const quotesJson = JSON.stringify(quotes);
 ---
 
 <BaseLayout
@@ -11,10 +9,17 @@ const quotesJson = JSON.stringify(quotes);
   description="A cloud of quotes I keep coming back to."
   theme="quotes"
 >
-  <!-- Display fonts used only on this page (Manrope is loaded globally) -->
+  <!-- Every family and weight here is a FONTS entry in quote-cloud.ts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" slot="head" />
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+    slot="head"
+  />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Spectral:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Playfair+Display:wght@500;700&family=Spectral:ital,wght@1,400&family=JetBrains+Mono:wght@400&display=swap"
     slot="head"
   />
 
@@ -42,6 +47,7 @@ const quotesJson = JSON.stringify(quotes);
         <div id="qc-world" />
       </div>
       <div id="qc-measure" />
+      <p class="qc-hint">Tap or hover a quote for its author</p>
 
       <div class="qc-zoom-ui">
         <button id="qc-zoom-in" title="Zoom in" aria-label="Zoom in">
@@ -62,9 +68,6 @@ const quotesJson = JSON.stringify(quotes);
     </>
   )}
 
-  <script define:vars={{ quotesJson }}>
-    window.__QUOTES__ = JSON.parse(quotesJson);
-  </script>
   <script>
     import '../scripts/quote-cloud.ts';
   </script>
