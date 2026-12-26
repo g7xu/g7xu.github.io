@@ -1,6 +1,6 @@
 export interface Quote {
   text: string;
-  /** Attribution; rendered muted and faded in only while the quote is hovered. */
+  /** Attribution; the cloud keeps it faded out until the quote is focused. */
   author?: string;
   /**
    * 1–5 (default 3). The single knob per quote: heavier means larger type,
@@ -12,6 +12,10 @@ export interface Quote {
   /** Provenance for the record only — never rendered. Book, talk, or URL. */
   source?: string;
 }
+
+const DEFAULT_WEIGHT = 3;
+
+export const weightOf = (q: Quote): number => q.weight ?? DEFAULT_WEIGHT;
 
 // The cloud rescales to fit every entry in the viewport, so length here is unbounded.
 export const quotes: Quote[] = [
