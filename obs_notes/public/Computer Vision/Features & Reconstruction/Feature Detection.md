@@ -1,27 +1,27 @@
 **Summary**: Finding distinctive points (corners) via the sliding-window second-moment matrix, with smoothing and gradient/edge computation.
 
-**Last updated**: 2026-06-11
+**Last updated**: 2026-12-25
 
 ---
 
 Extracting **unique/meaningful/unusual parts from the image**, serving as the foundation of tasks such as panorama stitching and depth estimation
-# Down stream application of feature detection
+# Downstream applications of feature detection
 - Panorama stitching
 - Stereo depth estimation
 - Autonomous driving
 - Image matching
 - Object recognition
-# Detecting Usual -- Sliding window technic
-Creating a sliding window (kernel), monitor the change of the window value as the window slide. Basically, we are trying to answer the question if I move this window slightly, how much do the pixels inside it change?
+# Detecting the unusual -- sliding window technique
+Slide a small window over the image and monitor how its contents change. The question: if I move this window slightly, how much do the pixels inside it change?
 ## Three Scenario
 ![[feature_detection_cases.svg|697]]
 - Flat feature: window movement doesn't matter
-- Edge feature: window movement in one direction cause the change
-- Corner feature: window movement anywhere would change the feature
+- Edge feature: only movement across the edge causes change; movement along it does not
+- Corner feature: movement in any direction causes change
 # Smoothing
-It is a important and common operations that usually performed in the first step to resolve the noise in the image.
+A common first step that reduces noise in the image. It matters here because derivatives amplify noise.
 
-Gaussian kernel for 3D model: 
+2D Gaussian kernel: 
 $$G(x,y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2 + y^2}{2\sigma^2}}$$
 --- start-multi-column
 ID: gaussian-smoothing
@@ -118,24 +118,28 @@ $$dy = \frac{I(x_0, y_0+1) - I(x_0, y_0-1)}{2}$$
 
 --- end-multi-column
 We can actually compute the derivative in dot product form across the entire image：
-$$I(x,y) * h = \sum_{i=-a}^{a} \sum_{j=-b}^{b} I(x-i, y-j) \cdot h(i,j)$$The convolution in practice is done via efficient
+$$I(x,y) * h = \sum_{i=-a}^{a} \sum_{j=-b}^{b} I(x-i, y-j) \cdot h(i,j)$$
+
+In practice, a separable kernel such as the Gaussian is applied as two 1-D passes (rows, then columns): $2k$ multiplications per pixel instead of $k^2$ for a $k \times k$ kernel.
 ## Common Expression
 The gradient of a single point can be defined as:
 $$\nabla f = \left[\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right]$$
 The gradient direction is:
 $$\theta = \tan^{-1}\left(\frac{\partial f}{\partial y}\bigg/\frac{\partial f}{\partial x}\right)$$
-The edge strength is can be found via:
+The edge strength is:
 $$||\nabla f|| = \sqrt{\left(\frac{\partial f}{\partial x}\right)^2 + \left(\frac{\partial f}{\partial y}\right)^2}$$
 # Corner Detection
-In the case of corner, we are observing the change of value within a tiny batch scene. There is no obvious pattern at the exact corner point where two directions meet. Instead, we are interested in the points near corner, which the gradient is more likely to have two different values. At the region near corner, the gradients point in two clearly different directions, neither one or zero
+Look at the gradients inside a small patch, not at a single pixel. In a flat patch there are no strong gradients; along an edge they all point one way; near a corner they point in **two clearly different directions**.
 ## Implementation
-We are actually going to implement this with 2nd-moment matrix
+How much does the window $W$ change when shifted by $(u, v)$? Using a first-order approximation of the image:
+$$E(u,v) = \sum_{(x,y)\in W} [I(x+u,y+v) - I(x,y)]^2 \approx \begin{bmatrix} u & v \end{bmatrix} M \begin{bmatrix} u \\ v \end{bmatrix}$$
+So the sliding-window question is answered by one matrix, the **second-moment matrix**:
 $$
 M = \sum_{(x,y) \in W} \begin{bmatrix} I_x^2 & I_x I_y \\ I_x I_y & I_y^2 \end{bmatrix}
 $$
 where:
-- $I_x$: is the partial derivative of $I(x,y)$ 
-- $I_y$: is the partial derivative of $I(x,y)$
+- $I_x$: the partial derivative of $I$ in $x$
+- $I_y$: the partial derivative of $I$ in $y$
 
 **Top-left:** $\sum_W I_x^2$ 
 - How much horizontal intensity change is happening in the window
@@ -149,10 +153,10 @@ where:
 - How much diagonal-edge stuff is in this window, and which way does it tilt
 
 > [!question] What about the tilted corner?
-> Every corner is just a rotation of axis aligned corner, so we can always decompose any symmetric matrix into rotational and diagonal matrix.
-$$C = Q^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} Q$$
+> $M$ is symmetric, so it always factors into a rotation $Q$ and a diagonal matrix. The eigenvalues are the amount of change along the two rotated axes, so the test does not depend on how the corner is oriented.
+$$M = Q^{-1} \begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix} Q$$
 ## Step by step corner detection
-**Step 1.** Run a small window over every pixel and compute the second-moment matrix $M$; from its two eigenvalues compute the **cornerness response $R$** — large only when *both* eigenvalues are large (either λ ≈ 0 → not a corner). $R$ is now a heat map of the image.
+**Step 1.** Run a small window over every pixel and compute the second-moment matrix $M$; from its two eigenvalues compute the **cornerness response $R$** — large only when *both* eigenvalues are large (either λ ≈ 0 → not a corner). The Harris detector uses $R = \lambda_1\lambda_2 - k(\lambda_1+\lambda_2)^2 = \det M - k\,(\operatorname{tr} M)^2$ with $k \approx 0.04$–$0.06$, which avoids computing the eigenvalues. $R$ is now a heat map of the image.
 **Step 2.** Apply **non-maximal suppression** to $R$: a real corner lights up a *blob* of neighboring pixels (the window sees it from many nearby positions), so keep only pixels that are the **local maximum** of their neighborhood — one detection per corner, at its precise location.
 **Step 3.** **Threshold**: keep only surviving peaks with $R > \tau$, discarding weak local maxima from noise and faint texture. (Low τ → many features incl. junk; high τ → fewer, stronger corners.)
 

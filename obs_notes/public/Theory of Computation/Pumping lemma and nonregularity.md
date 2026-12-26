@@ -1,6 +1,6 @@
 **Summary**: In a regular language, every long enough string has a short, nonempty middle part that can be repeated or deleted while the string stays in the language. Showing that a language fails this proves it is **not** regular.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -59,7 +59,7 @@ Once one language is known to be non-regular, [[Closure properties of regular la
 - **Choosing $P$** (for example $P = 5$). The opponent chooses it.
 - **Choosing the split.** You must beat every split allowed by rules 1 and 2.
 - **Picking $w \notin L$, or $\lvert w\rvert < P$.**
-- **Using it to prove a language *is* regular.** The lemma only goes one way. Some non-regular languages can be pumped, e.g. $\{a^ib^jc^k : i = 0 \text{ or } j = k\}$; for those, use closure or the [[Myhill-Nerode theorem]].
+- **Using it to prove a language *is* regular.** The lemma only goes one way. Some non-regular languages pass the basic lemma, e.g. $\{a^ib^jc^k : i = 0 \text{ or } j = k\}$: pumping the first symbol never leaves it. The generalized form catches this one, by pumping inside the $b$s of $ab^Pc^P$. When pumping fails, use closure or the [[Myhill-Nerode theorem]].
 
 ## Related pages
 

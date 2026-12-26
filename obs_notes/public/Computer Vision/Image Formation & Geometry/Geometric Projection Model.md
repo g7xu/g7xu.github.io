@@ -1,6 +1,6 @@
 **Summary**: The pinhole-camera projection formula (3D → 2D) and how homogeneous coordinates turn it into a single matrix multiply.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
@@ -14,9 +14,9 @@ where ^1b2ea1
 - $d$ is focal length
 - $z$ is how far the object is from the pinhole
 # Optimizing Projection Formula
-We want to apply many transformations to millions of pixels as efficiently as possible, but division by z is not a matrix operation -- it breaks the chain, forcing us to process each transformation step by step for every points. To solve the issue, we use **Homogeneous coordinates**.
+We want to apply many transformations to millions of pixels as efficiently as possible, but division by z is not a matrix operation -- it breaks the chain, forcing us to process each transformation step by step for every point. To solve the issue, we use **Homogeneous coordinates**.
 ## The trick
-### Homogenenous coordinates
+### Homogeneous coordinates
 - adding an extra coordinate at the end, so going from $(x, y) \Rightarrow \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}$ and $(x, y, z) \Rightarrow \begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix}$
 - at the end, converting back from $\begin{bmatrix} x \\ y \\ w \end{bmatrix} \Rightarrow (x/w,\ y/w)$ and $\begin{bmatrix} x \\ y \\ z \\ w \end{bmatrix} \Rightarrow (x/w,\ y/w,\ z/w)$
 - when the last coordinate $w = 0$, this conversion divides by zero — the point is at infinity. See [[Ideal Points]].

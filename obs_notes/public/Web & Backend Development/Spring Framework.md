@@ -1,10 +1,10 @@
 **Summary**: Spring's core ideas — IoC / dependency injection, the bean lifecycle, configuration, scopes, and Spring Boot.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
-A Super Framework in the realm of Java Dev. With this you can:
+A framework for building Java applications. With this you can:
 -  Execute a Java method within a database transaction without directly dealing with transaction APIs
 - Expose a local Java method as a remote procedure call using RESTful Web Service
 - Convert a local Java method into a message handler for messaging system using Spring abstractions
@@ -27,31 +27,20 @@ An inversion of Control (IoC) container manages the lifecycle of objects (beans)
 ## How does IoC Container Work
 ### Application Setup Phase
 Goal: Read Configuration
-- Configuration Parsing
-- Bean Def
-- Class Scanning
+- Parse the configuration and scan classes for annotations
+- Record a **bean definition** for each: class, scope, dependencies. No objects exist yet
 ### Application Startup Phase
 Goal: Creates Beans
-- Instantiation
-- Eager Initialization
-- Lazy Initialization
-- Singleton
-- Prototype
+- Singletons are created at startup (eager) by default, so wiring errors show up immediately
+- `@Lazy` beans wait until first use
+- Prototype beans are created each time one is requested
 ### Bean Creation Phase
 Goal: Manages Dependencies
-- Dependency Injection
-- @Autowired
-- Constructor Injection
-- Setter Injection
-- Field Injection
+- Spring finds a matching bean for each dependency (see [[#Bean Matching]]) and supplies it by constructor, setter or field (see [[#Injection method]])
 ### Initialization Phase and Shutdown Phase
 Goal:  Handles the Lifecycle
-- Initialization
-- @PostConstruct
-- afterPropertiesSet
-- Destruction
-- @PreDestroy
-- destroy-method 
+- After injection: `@PostConstruct`, then `afterPropertiesSet()`
+- On shutdown: `@PreDestroy`, then the configured destroy method. Not called for prototype beans, which Spring hands over and forgets
 # BeanFactory vs. ApplicationContext
 - initialization Strategy
 	- BeanFactory: Lazy initialization
@@ -71,6 +60,7 @@ When Spring attempts to inject an object, it treats it like a regular object and
 - Constructor Injection
 - Setter Injection
 - Field Injection
+- **Default to constructor injection**: fields can be `final`, and the object can never exist without its dependencies
 - Setter Injection is more flexible as it allows optional or late-bound dependencies
 ### Constructor Injection
 - At object creation, dependencies are injected mandatorily
@@ -86,49 +76,61 @@ When Spring attempts to inject an object, it treats it like a regular object and
 - After object creation, injected directly into fields
 - some dependencies can be optional
 - Code Clarity: dependencies are hidden in fields
-- Use Case: Simple classes
+- Use Case: Test classes. Avoid it elsewhere: fields cannot be `final`, and the class cannot be built in a plain unit test without reflection
 ## Circular Dependency
 - occur when two or more beans are dependent on each other in a circular fashion
-- loop that cannot be resolved by the dependency injection container, leading to application startup failures
+- With constructor injection the loop cannot be resolved: each bean needs the other to exist first, so startup fails with `BeanCurrentlyInCreationException`
+- Setter injection can break the loop, but Spring advises against it, and Spring Boot prohibits circular references by default since 2.6
+- Better fix: change the design so the loop disappears
 
 **example of circular dependency**
 ```java
-SalesDept
-	@Autowired
-	private final CostSuppDept costSup
-	
-	updateSalesStrat(feedback) {
-		costSup.getCustFeedback()... // using CostSuppDept
-	}
-	getOrderData()
-	
-CostSuppDept
-	getCustFeedback()
-	proproitizeSupp(orderData) // using SalesDept
-```
-**resolution: introduce another class**
-```java
-SalesDept
+@Service
+class SalesDept {
+	private final CostSuppDept costSupp;
+	SalesDept(CostSuppDept costSupp) { this.costSupp = costSupp; }
 
-	getOrderData()
-	
-CostSuppDept
-	getCustFeedback()
-	proproitizeSupp(orderData) // using SalesDept
-	
-Drive
-	@Autowired
-	private final CostSuppDept costSup
-	
-	@Autowired
-	private final SalesDept sales
-	
-	
-	void updateSalesStrat(feedback) {
-		salesDept.updateSalesStrat(
-			costSuppDept.getCustFeedback
-		)
+	void updateSalesStrategy() { apply(costSupp.getCustomerFeedback()); }
+	String getOrderData() { return "orders"; }
+	private void apply(String feedback) { }
+}
+
+@Service
+class CostSuppDept {
+	private final SalesDept sales;   // needs SalesDept, which needs CostSuppDept
+	CostSuppDept(SalesDept sales) { this.sales = sales; }
+
+	String getCustomerFeedback() { return "feedback"; }
+	void prioritizeSupport() { prioritize(sales.getOrderData()); }
+	private void prioritize(String orderData) { }
+}
+```
+**resolution: introduce another class** that depends on both, so neither depends on the other
+```java
+@Service
+class SalesDept {
+	String getOrderData() { return "orders"; }
+	void updateSalesStrategy(String feedback) { }
+}
+
+@Service
+class CostSuppDept {
+	String getCustomerFeedback() { return "feedback"; }
+	void prioritizeSupport(String orderData) { }
+}
+
+@Service
+class DeptCoordinator {
+	private final SalesDept sales;
+	private final CostSuppDept costSupp;
+	DeptCoordinator(SalesDept sales, CostSuppDept costSupp) {
+		this.sales = sales;
+		this.costSupp = costSupp;
 	}
+
+	void updateSalesStrategy() { sales.updateSalesStrategy(costSupp.getCustomerFeedback()); }
+	void prioritizeSupport() { costSupp.prioritizeSupport(sales.getOrderData()); }
+}
 ```
 # Annotation-Based Configuration
 Bean definitions and dependency injections are written directly in the class.
@@ -144,17 +146,18 @@ Bean definitions and dependency injections are written directly in the class.
 # Bean Matching
 - Default Matching Rules
 	- Spring matches the required dependency by type
-	- If multiple Beans match the type, Spring throws an exception, indicating it cannot decide which Bean in inject
+	- If multiple Beans match the type, Spring throws an exception, indicating it cannot decide which Bean to inject
 - Resolution
 	- @Primary: the default Bean with higher priority
 	- @Qualifier: explicitly specify the name of the Bean to inject
 # Spring Bean Scopes
 Define how Bean instances are created and their visibility scope
 - Singleton: a single bean definition to a single object instance for each Spring IoC container
-- Prototype: Scopes a single bean definition to any number of object instances
+- Prototype: Scopes a single bean definition to any number of object instances, a new one each time it is requested
 - Request: each HTTP request has a bean
 - Session: single bean for each HTTP session
-- Global Session: Portlet application. When runs in a Portlet container, it is built on some number of portlets 
+- Application: single bean for each `ServletContext`
+- WebSocket: single bean for each WebSocket session
 # Spring Lifecycle
 - @PostConstruct
 	- Marks a method to be executed after dependency injection is complete, during the initialization phase
@@ -182,17 +185,15 @@ Scaffolding tool for Spring, which it simplifies configuration complexity, intro
 
 **mechanism**
 - @EnableAutoConfiguration: Enables Spring Boot's auto-configuration mechanism
-- @ComponentScan: Enables the scanning of @Componennt in the package where the application resides
+- @ComponentScan: Enables the scanning of @Component in the package where the application resides
 - @Configuration: Allows registering additional beans in the context or importing other configuration classes
 - @SpringBootApplication annotation is typically placed on the main class and implicitly defines a base "search package" to scan for specific components
 
-Scan through all the JAR dependencies and added to the project
-Non-invasive auto configuration: define customized Bean
-Disable Specific Auto-Configuration Classes
+- Auto-configuration looks at the JARs on the classpath and configures what they need, e.g. a web starter brings an embedded Tomcat
+- It is non-invasive: define your own bean and the default backs off
+- Turn off a specific one with `@SpringBootApplication(exclude = ...)`
 
 ## Related pages
-- [[JSP (Jakarta Server Pages)]]
 - [[Error Handling & Validation]]
-- [[MAVEN Java Dev Op]]
 - [[OAuth 2.0]]
 - [[Unit Testing]]

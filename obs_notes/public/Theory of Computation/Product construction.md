@@ -1,6 +1,6 @@
 **Summary**: Run two DFAs in parallel inside one DFA whose states are pairs of states. Choosing which pairs accept gives union, intersection, or any other Boolean combination of the two languages.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -25,6 +25,8 @@ $$M = (Q_1 \times Q_2,\ \Sigma,\ \delta,\ (q_0^1, q_0^2),\ F), \qquad \delta((p,
 $M_1$: parity of 1s ($q_0, q_1$). $M_2$: parity of 0s ($p_0, p_1$). Product has 4 states $(q_i, p_j)$. With $F = \{(q_1, p_0)\}$ it recognizes "odd number of 1s **and** even number of 0s".
 
 ## Proof
+
+$\delta^*(q, w)$ is the state reached from $q$ after reading all of $w$ ([[Deterministic finite automaton (DFA)#When a DFA accepts]]).
 
 **Lemma.** For all $w$: $\delta^*((p,q), w) = (\delta_1^*(p, w),\ \delta_2^*(q, w))$. Induction on $\lvert w\rvert$:
 - Base $w = \varepsilon$: both sides are $(p, q)$.

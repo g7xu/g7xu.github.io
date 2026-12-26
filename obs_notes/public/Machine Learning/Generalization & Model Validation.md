@@ -1,6 +1,6 @@
 **Summary**: What we want from a model isn't accuracy on data we've seen — it's **generalization** to unseen data. To get it (and to choose hyperparameters honestly) we split data into train / validation / test, tune on validation, and never touch test until the end.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
@@ -10,7 +10,7 @@ The real goal of any machine-learning model — a [[Neural Network]] included �
 Divide the dataset into three disjoint parts:
 
 - **Training set** — used to *learn the weights* (run [[Neural Network#Training a neural network|gradient descent]] on it).
-- **Validation set** — used to *choose hyperparameters* (learning rate, architecture, how much to fine-tune in [[Transfer Learning]], etc.). Train with one hyperparameter setting, measure on validation, repeat, keep the best. This is **cross-validation**.
+- **Validation set** — used to *choose hyperparameters* (learning rate, architecture, how much to fine-tune in [[Transfer Learning]], etc.). Train with one hyperparameter setting, measure on validation, repeat, keep the best. With little data, use **k-fold cross-validation**: split the data into *k* parts, let each part be the validation set once, and average the *k* scores, so the choice does not hinge on one lucky split.
 - **Test set** — used **once**, at the very end, to estimate true generalization. It stands in for "unseen data."
 
 ## Why not just tune on the test set?
@@ -29,4 +29,4 @@ See **[[Regularization]]** for the techniques: weight penalties (L2 / L1), dropo
 - [[Neural Network]]
 - [[Transfer Learning]]
 - [[Convolutional Neural Network (CNN)]]
-- [[ML Overview]]
+- [[ML overview]]

@@ -1,8 +1,8 @@
 **Summary**: Sub-index for the Technical Communication cluster — writing the two core engineering documents: the PRD (what to build and why) and the design doc / RFC (how, and which trade-offs).
 
-**Sources**: references/Technical Communication/ — Cagan's *How To Write a Good PRD* (SVPG, 2005), *Design Docs at Google* (Malte Ubl, 2020), *How to write a good software design doc* (Angela Zhang, 2018), *Companies Using RFCs or Design Docs* (Gergely Orosz, 2022), Squarespace *"Yes, if"* RFC post (Tanya Reilly, 2019 — truncated clip, needs re-download)
+**Sources**: references/Technical Communication/ — Cagan's *How To Write a Good PRD* (SVPG, 2005), *Design Docs at Google* (Malte Ubl, 2020), *How to write a good software design doc* (Angela Zhang, 2018), *Companies Using RFCs or Design Docs* (Gergely Orosz, 2022), Squarespace *"Yes, if"* RFC post (Tanya Reilly, 2019)
 
-**Last updated**: 2026-07-06
+**Last updated**: 2026-12-25
 
 ---
 
@@ -30,7 +30,6 @@ Software engineering
     both = "specs" / engineering communication
 ```
 
-- Phases themselves: [[Software Development Lifecycle & System Design]]
 - ⚠️ Vocabulary: "TDD" usually means *test-driven development* — say "design doc" / "tech spec" / "RFC"
 
 ## Shared principles
@@ -50,8 +49,3 @@ Software engineering
 - [[Goals and non-goals]]
 - [[Alternatives considered and trade-offs]]
 - [[Design doc review and lifecycle]] — creation → review → implementation → maintenance
-
-## Related pages
-
-- [[Software Development Lifecycle & System Design]]
-- [[Agent Engineering Overview]] — specs/harness design as a parallel "write it down first" discipline

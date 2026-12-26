@@ -1,6 +1,6 @@
 **Summary**: RANSAC (RANdom SAmple Consensus) fits a model to data that contains outliers by repeatedly fitting to minimal random samples and keeping the model with the most inliers. In computer vision it is the standard way to estimate the fundamental matrix from noisy feature matches.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
@@ -28,17 +28,20 @@ The winning hypothesis is a good explanation of the data.
 3. Count the **inliers** that approximately fit the model
 4. Repeat **N** times
 5. Choose the model with the **largest set of inliers**
+6. **Refit** the model on all of those inliers: the winning sample was minimal, so its fit still carries the noise of a few points
 
 "Random sample consensus": we randomly draw samples, fit the model, and measure the **consensus** of the rest of the data with that model.
 
 ## Application: estimating the fundamental matrix
-The [[Two-View Reconstruction#About F|fundamental matrix F]] is the model that relates corresponding points across two views (and decomposes into the camera rotation and translation). Matches come from [[Feature Matching|feature matching]], which produces outliers — so the **overall plan is to use F itself as the model to remove outliers**: find the F most points are consistent with (inliers), then drop the rest (outliers).
+The [[Two-View Reconstruction#About F|fundamental matrix F]] is the model that relates corresponding points across two views. (With known intrinsics $K$, it also gives the camera rotation and translation.) Matches come from [[Feature Matching|feature matching]], which produces outliers — so the **overall plan is to use F itself as the model to remove outliers**: find the F most points are consistent with (inliers), then drop the rest (outliers).
 
 For **N** iterations:
-- Pick **8** pairs of correspondences (the [[Two-View Reconstruction#Solve for F|DLT / 8-point]] minimal set)
-- Estimate an **F** from these 8
-- Count inliers — the other correspondences where the epipolar constraint $\mathbf{x}_1^\top \mathbf{F}\, \mathbf{x}_2 \approx 0$ (below a threshold)
+- Pick **7** pairs of correspondences (the minimum), or **8** to use the simpler linear [[Two-View Reconstruction#Solve for F|8-point]] solver
+- Estimate an **F** from them
+- Count inliers — the other correspondences where the epipolar constraint $\mathbf{x}_2^\top \mathbf{F}\, \mathbf{x}_1 \approx 0$ (below a threshold)
 - Keep the **F** with the most inliers
+
+Then re-estimate F from all the inliers with the 8-point method.
 
 ## How many iterations N?
 There is no guarantee, but for a target **probability of correctness** *p* you can compute *N* adaptively from the outlier proportion:
@@ -53,14 +56,22 @@ where *p* = desired confidence, $\epsilon$ = fraction of outliers, *s* = sample 
 | --------------- | --- | --- | --- | --- | --- | ---- |
 | 2               | 2   | 3   | 5   | 7   | 11  | 17   |
 | 4               | 3   | 5   | 9   | 17  | 34  | 72   |
+| 7               | 4   | 8   | 20  | 54  | 163 | 588  |
 | 8               | 5   | 9   | 26  | 78  | 272 | 1177 |
 
 The striking takeaway: even with **20% outliers**, fitting F (s = 8) needs only **26 draws** for 99% confidence — that is the power of statistics. Reading down a column, larger sample size *s* (more model DOF) needs more draws; reading across a row, more outliers needs more draws.
 
 ## Why degrees of freedom matter (8-point vs. 7-point)
-F has **7 degrees of freedom**, so in principle 7 correspondences suffice — but the 7-point method must enforce the nonlinear **rank constraint** ($\det \mathbf F = 0$, a cubic), which is expensive to solve. The **8-point DLT** drops the rank constraint and stays **linear** (solvable fast via SVD), at the cost of one extra correspondence.
+F has **7 degrees of freedom**, so 7 correspondences suffice. The two solvers trade off differently:
 
-This trade-off is the *real* reason DOF matters for **robust** estimation: RANSAC runs the inner solver many, many times. For a self-driving car solving structure-from-motion at 30 fps, each F estimate has a budget of roughly **1 ms**, so a fast linear solver in the inner loop beats a minimal-but-nonlinear one. With robust estimation, the number of times you estimate matters more than the cost of a single perfect estimate.
+| | 7-point | 8-point |
+|---|---|---|
+| Rank constraint ($\det \mathbf F = 0$) | enforced: solve one cubic | ignored in the solve, imposed afterwards |
+| Solutions per sample | up to 3, each must be scored | 1 |
+| Draws at 50% outliers, p = 0.99 | **588** | **1177** |
+| Best use | inside the RANSAC loop | final refit on all inliers |
+
+Every extra point in the sample is one more chance to pick an outlier, so *N* grows exponentially with *s*. That is why robust estimation wants **minimal** solvers in the loop. With few outliers the gap is small (20 vs. 26 draws at 20%), and the 8-point version is easier to implement.
 
 ## Related pages
 - [[Two-View Reconstruction]]

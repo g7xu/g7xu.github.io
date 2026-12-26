@@ -1,6 +1,6 @@
 **Summary**: Neural networks learn features automatically from (image, label) pairs instead of relying on hand-crafted features. A network is a composition of linear transformations (weights + bias) interleaved with nonlinearities; the nonlinearity is what lets it build progressively more abstract representations. This page covers what a network *is* and why it's expressive, then how it's *trained* — cost, gradient descent, SGD, momentum, and backpropagation.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
@@ -72,18 +72,22 @@ The first two ReLUs make a sharp **step up** at $x=a$; the last two a sharp **st
 The network is a function with millions of unknown weights. Training = find the weights (and biases) that map inputs to their correct labels, by **minimizing a cost** with **gradient descent**.
 
 ### The cost function
-Using the **MNIST** digit task as the running example (28×28 = **784** input units → hidden layer(s) → **10** one-hot output nodes, one per digit), the network maps an input $x$ to an output vector $a$, and we want $a$ to match the label $y(x)$. The standard loss is the **quadratic / mean-squared-error (MSE) / L2** cost:
+Using the **MNIST** digit task as the running example (28×28 = **784** input units → hidden layer(s) → **10** one-hot output nodes, one per digit), the network maps an input $x$ to an output vector $a$, and we want $a$ to match the label $y(x)$. The simplest loss to start with is the **quadratic / mean-squared-error (MSE) / L2** cost:
 $$C(w,b) = \frac{1}{2n}\sum_x \lVert y(x) - a\rVert^2$$
-a sum of squared residuals over all $n$ training examples.
+the average squared residual over all $n$ training examples (the $\tfrac12$ only cancels the 2 when differentiating).
 
-(Aside on encoding: **one-hot** — digit $k$ → node $k$ = 1, rest 0 — is convenient because it lets the outputs look like probabilities later, e.g. via softmax. You *could* encode 10 classes in 4 binary nodes, but one-hot is the simpler default.)
+**For classification, the usual choice is cross-entropy** on softmax probabilities:
+$$C = -\frac{1}{n}\sum_x \log p_{y(x)}$$
+where $p_{y(x)}$ is the probability the network gives to the correct class. Reason: with softmax or sigmoid outputs, MSE's gradient contains the slope of the output function, which is nearly zero when the network is **confidently wrong**, so it learns slowly exactly when it should learn fastest. With cross-entropy that factor cancels, and the gradient with respect to the raw scores is simply (prediction − target).
+
+(Aside on encoding: **one-hot** — digit $k$ → node $k$ = 1, rest 0 — is convenient because it lets the outputs be read as probabilities, e.g. via softmax. You *could* encode 10 classes in 4 binary nodes, but one-hot is the simpler default.)
 
 ### Gradient descent
 Picture the cost as a landscape over the parameters; drop a ball and let it **roll down the valley**. For a small step $\Delta v$ in parameter space, the change in cost is
 $$\Delta C \approx \nabla C \cdot \Delta v, \qquad \nabla C = \Big(\tfrac{\partial C}{\partial v_1}, \tfrac{\partial C}{\partial v_2}, \dots\Big)$$
 To make $\Delta C$ as **negative** as possible, take the step **opposite** the gradient. That gives the **update rule**:
 $$v \to v' = v - \eta\,\nabla C \qquad\Longleftrightarrow\qquad w_k \to w_k - \eta\,\tfrac{\partial C}{\partial w_k}, \quad b_l \to b_l - \eta\,\tfrac{\partial C}{\partial b_l}$$
-The **learning rate** $\eta$ sets the step size: **too small** → correct direction but painfully slow; **too large** → overshoot into a worse minimum. Each step is tiny and dumb, but enough of them reach a good solution — "power in numbers," just like the network itself.
+The **learning rate** $\eta$ sets the step size: **too small** → correct direction but painfully slow; **too large** → overshoot the minimum, or diverge. Each step is tiny and dumb, but enough of them reach a good solution — "power in numbers," just like the network itself.
 
 ### Stochastic gradient descent (SGD)
 The exact gradient averages over the *whole* dataset, $\nabla C = \frac1n\sum_x \nabla C_x$, which is **O(n)** — far too slow when $n$ is millions or billions. Instead, draw a random **mini-batch** of $m$ samples and use its average as an estimate:
@@ -91,7 +95,7 @@ $$\frac{1}{m}\sum_{j=1}^{m}\nabla C_{x_j} \approx \frac{1}{n}\sum_x \nabla C_x =
 Over many steps the sampling noise tends to cancel. The mini-batch size is also bounded by **GPU memory**. Because the gradient is now a random estimate, this is **stochastic** gradient descent — the standard optimizer for neural networks.
 
 ### Pitfalls of gradient descent
-- **Local minima & saddle points.** Wherever the gradient is **zero**, the ball has no push and gets **stuck**. A saddle point isn't a minimum but still has zero gradient. In practice, neural-network losses have *far more saddle points than local minima*, and SGD tends to settle at a **good saddle point** that generalizes well — part of why big networks work.
+- **Local minima & saddle points.** Wherever the gradient is **zero**, the ball has no push and gets **stuck**. A saddle point isn't a minimum but still has zero gradient. In high dimensions saddle points are thought to be *far more common than poor local minima*. They are **unstable**: some direction still leads downhill, so gradient descent rarely ends at one, but the nearly flat region around it can make training very slow. Mini-batch noise and momentum help the ball roll off.
 - **Ill-conditioning.** If the loss is **steep in one direction and shallow in another** (a ski-slope valley), the step follows the steep wall, so you **jitter across the walls while crawling along the floor**. Quantified by the **condition number** — the ratio of the largest to smallest singular value of the **Hessian** (the matrix of second derivatives). A large ratio = badly conditioned = slow.
 - **SGD noise.** Mini-batch gradients are noisy approximations, so even on a nice bowl the path **meanders** toward the minimum. Bigger batches give cleaner gradients but cost more memory/time — a trade-off bounded by hardware.
 
@@ -109,11 +113,9 @@ It exploits the **layer-to-layer structure**. A neuron's output depends *only* o
 $$a^l_j = \sigma\!\Big(\underbrace{\textstyle\sum_k w^l_{jk}\,a^{l-1}_k + b^l_j}_{z^l_j}\Big)$$
 so the whole network is a **composition of functions**, $f(g(x))$. Gradients of a composition come from the **chain rule**:
 $$\frac{dz}{dx} = \frac{dz}{dy}\cdot\frac{dy}{dx}, \qquad \text{(multivariate)}\quad \frac{\partial z}{\partial x_i} = \sum_k \frac{\partial z}{\partial y_k}\,\frac{\partial y_k}{\partial x_i}$$
-Applying the chain rule *naively* across all layers produces an explosive number of derivatives. **Backpropagation = applying the chain rule in a careful order, reusing the values already computed in the forward pass**, so the whole gradient costs about the same as one forward pass.
+Applying the chain rule *naively* across all layers produces an explosive number of derivatives. **Backpropagation = applying the chain rule in a careful order, from the output back to the input, so that each layer reuses the gradient already computed for the layer after it** (plus the values saved in the forward pass). The whole gradient then costs only a small constant multiple of one forward pass.
 
-Two things to keep straight:
-- **Backpropagation only *computes* gradients.** **SGD** is what *trains* the network (it uses those gradients in the update rule).
-- (Overfitting / regularization come in a later lecture.)
+Keep two things apart: **backpropagation only *computes* gradients**; **SGD** is what *trains* the network (it uses those gradients in the update rule). Keeping the trained network from overfitting is the job of [[Regularization]].
 
 #### Worked example
 Take $f(x,y,z) = (x+y)\,z$ with $x={-}2,\ y=5,\ z={-}4$. The computational graph has an **add** node $q = x+y$ and a **multiply** node $f = q\,z$.
@@ -133,7 +135,7 @@ Every node type has a simple backward behavior:
 - **multiply gate → gradient *switcher*** — each input receives the *other* input's value × the upstream gradient (it "switches" the two values).
 - **max gate → gradient *router*** — sends the whole gradient to the **larger** input only; the other gets 0.
 
-Any operation gets such a rule, so backprop is just: go layer-by-layer from output to input, apply each node's rule. (This is the basis of a homework problem — solve it *with backprop*, not by writing out the full chain rule.)
+Any operation gets such a rule, so backprop is just: go layer-by-layer from output to input, apply each node's rule.
 
 ## Related pages
 - [[Convolutional Neural Network (CNN)]]
@@ -141,6 +143,5 @@ Any operation gets such a rule, so backprop is just: go layer-by-layer from outp
 - [[Generalization & Model Validation]]
 - [[Recognition & Vision Tasks]]
 - [[Discriminative vs Generative Methods]]
-- [[ML Architecture Families]]
-- [[ML Overview]]
+- [[ML overview]]
 - [[Image Retrieval (Bag of Words)]]

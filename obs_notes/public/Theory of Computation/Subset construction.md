@@ -1,6 +1,6 @@
 **Summary**: Converts any NFA into a DFA recognizing the same language by letting each DFA state be the **set** of NFA states the NFA could currently be in. So NFAs are no more powerful than DFAs; they can only be smaller.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -32,9 +32,9 @@ The NFA guesses where the final `01` starts: $A \xrightarrow{0,1} A$, $A \xright
 | $\{A,B\}$ | $\{A,B\}$ ($B$ has no 0-arrow) | $\{A,C\}$ | no |
 | $\{A,C\}$ | $\{A,B\}$ | $\{A\}$ | yes: contains $C$ |
 
-Three of the $2^3 = 8$ subsets are reachable. Each has a meaning: $\{A\}$ = "did not just read a 0", $\{A,B\}$ = "just read a 0", $\{A,C\}$ = "just read 01". Trace on `1101`: $\{A\} \to \{A\} \to \{A\} \to \{A,B\} \to \{A,C\}$, which accepts.
+Three of the $2^3 = 8$ subsets are reachable. Each has a meaning: $\{A\}$ = "the input so far ends in neither 0 nor 01", $\{A,B\}$ = "just read a 0", $\{A,C\}$ = "just read 01". Trace on `1101`: $\{A\} \to \{A\} \to \{A\} \to \{A,B\} \to \{A,C\}$, which accepts.
 
-**With $\varepsilon$-moves.** States $1, 2, 3$, start $\{1\}$, accept $\{1\}$, with $1 \xrightarrow{\varepsilon} 3$. The DFA's start state is $E(\{1\}) = \{1, 3\}$, **not** $\{1\}$. Forgetting the closure at the start, or after a move, is the classic mistake.
+**With $\varepsilon$-moves.** States $1, 2$, start $\{1\}$, with $1 \xrightarrow{\varepsilon} 2$. The DFA's start state is $E(\{1\}) = \{1, 2\}$, **not** $\{1\}$. Forgetting the closure at the start, or after a move, is the classic mistake.
 
 ## Proof
 

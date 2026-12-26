@@ -1,6 +1,6 @@
 **Summary**: Sub-index for the automata part of [[Theory of Computation Overview]]: what a machine with **finite memory** can recognize. DFAs, NFAs and regular expressions describe exactly the regular languages; the rest of the part maps the limits of that memory and then lets memory grow slowly.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -40,16 +40,14 @@ The dashed box at the bottom of the diagram.
 - [[DFA minimization]] — merge states no string can tell apart; every regular language has one smallest DFA
 - [[Myhill-Nerode theorem]] — the number of suffix-distinguishable classes = the minimum number of states; infinitely many ⇒ not regular
 - [[Streaming algorithms]] — a DFA whose memory may grow slowly with the input
-- [[Communication complexity]] — cut a stream in the middle ⇒ a two-party protocol; EQUALS needs $n$ bits
+- **Communication complexity** — cut a stream in the middle ⇒ a two-party protocol; any deterministic protocol for EQUALS (are two $n$-bit strings the same?) needs at least $n$ bits
 
 ## Techniques used here
 
-- [[Closure constructions]] — product, subset, NFA gluing
+- [[Closure properties of regular languages|Closure constructions]] — product, subset, NFA gluing
 - [[Showing a language is outside a class]] — pumping, Myhill-Nerode, closure
-- [[Reductions]] — reductions between protocols
 
 ## Related pages
 
 - [[Theory of Computation Overview]]
 - [[Computability Overview]]
-- [[Complexity Overview]]

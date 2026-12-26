@@ -1,10 +1,6 @@
----
-tags:
-  - moc
----
 **Summary**: Sub-index and entry point for the Robotics & Embodied AI cluster. This domain is where the vault's learning theory meets the physical world: **vision-language-action (VLA) models** that turn web-scale knowledge into robot control, and the **humanoid platforms** they run on. Links to every page in the cluster, grouped by software ("brains") vs. hardware ("bodies").
 
-**Last updated**: 2026-05-30
+**Last updated**: 2026-12-25
 
 ---
 
@@ -29,12 +25,12 @@ Learned policies that map perception + instructions to actions. These build on *
 - [[CogACT]] — challenges the action-as-tokens design: decouples cognition (VLM) from action (a diffusion-transformer module) for precise continuous control.
 - [[OE-VLA]] — widens the *instruction* side: follow open-ended multimodal prompts (object images, whiteboard text, goal images, video demos), not just language.
 
-**The VLA design axes** these four papers explore: RT-2 set the *paradigm*; OpenVLA made it *open & efficient*; CogACT rethinks the *action* representation (diffusion vs tokens); OE-VLA rethinks the *instruction* modality (multimodal vs language).
+**The VLA design axes** these four papers (July 2023 to May 2025) explore: RT-2 set the *paradigm*; OpenVLA made it *open & efficient*; CogACT rethinks the *action* representation (diffusion vs tokens); OE-VLA rethinks the *instruction* modality (multimodal vs language).
 
 ## Platforms & Hardware — the "bodies"
 The physical machines policies run on.
 
-- [[Atlas (Boston Dynamics)]] — all-electric production humanoid (56 DoF, tactile hands, 360° vision); 2026 deployments at Hyundai and **Google DeepMind**, whose foundation models supply Atlas's cognitive layer.
+- [[Atlas (Boston Dynamics)]] — all-electric production humanoid (56 DoF, tactile hands, 360° vision); 2026 units go to Hyundai and **Google DeepMind**, whose foundation models supply Atlas's cognitive layer.
 
 ## Builds on
 The methods here stand on the Machine Learning cluster — VLA policies are large neural networks at heart:

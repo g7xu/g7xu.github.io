@@ -2,17 +2,17 @@
 
 **Sources**: Li, Liang, Wang, et al., *"CogACT: A Foundational Vision-Language-Action Model for Synergizing Cognition and Action in Robotic Manipulation"*, arXiv:2411.19650 (Tsinghua University / Microsoft Research Asia / USTC / IME-CAS, 2024).
 
-**Last updated**: 2026-05-30
+**Last updated**: 2026-12-25
 
 ---
 
 ## The core critique: actions aren't language
-[[RT-2]] and [[OpenVLA]] both make robot control "just another language task" by **quantizing continuous actions into discrete tokens** and predicting them autoregressively. CogACT argues this is a category error (source: CogACT (arXiv 2411.19650).pdf): robot actions are **continuous, multimodal** (many valid trajectories accomplish one task), and **temporally correlated** — a modality fundamentally different from text. Simple quantization "poses difficulties in action learning and limits action precision," and bolting on a regression head (like Octo) throws away the probabilistic, multimodal nature of actions.
+[[RT-2]] and [[OpenVLA]] both make robot control "just another language task" by **quantizing continuous actions into discrete tokens** and predicting them autoregressively. CogACT argues this is a category error: robot actions are **continuous, multimodal** (many valid trajectories accomplish one task), and **temporally correlated** — a modality fundamentally different from text. Simple quantization "poses difficulties in action learning and limits action precision," and bolting on a regression head throws away the probabilistic, multimodal nature of actions. Octo does use a diffusion head, but at 3M parameters CogACT finds it too small to model actions well.
 
 Its brain analogy: the human brain has a visual cortex, a language cortex, **and a dedicated motor cortex** for body control. So CogACT keeps the VLM for *cognition* but adds a **specialized action module** — hence "**Cog**nition + **Act**ion."
 
 ## Architecture: a componentized VLA (3 modules)
-Given an image observation and an instruction, CogACT predicts a **sequence** of 7-DoF actions `[Δx,Δy,Δz,Δφ,Δθ,Δψ,gripper]` (source: CogACT (arXiv 2411.19650).pdf):
+Given an image observation and an instruction, CogACT predicts a **sequence** of 7-DoF actions `[Δx,Δy,Δz,Δφ,Δθ,Δψ,gripper]`:
 
 ```
 image ─► Vision module (DINOv2 + SigLIP) ─► visual tokens ─┐
@@ -32,29 +32,38 @@ image ─► Vision module (DINOv2 + SigLIP) ─► visual tokens ─┐
 The whole stack is trained **end-to-end** with a diffusion **MSE loss** (predicted vs. ground-truth noise) — not cross-entropy over action tokens. This is the key contrast with [[RT-2]]/[[OpenVLA]].
 
 ## Results
-- Beats **[[OpenVLA]]** (similar 7B size) by **>35% absolute in simulation** and **~55% in real-robot** experiments (source: CogACT (arXiv 2411.19650).pdf).
-- Beats the closed **RT-2-X (55B)** by **18% absolute** in simulation, at 7× smaller.
+- Beats **[[OpenVLA]]** (similar 7B size) by **>35% absolute in simulation** and **~55% in real-robot** experiments.
+- Beats the closed **RT-2-X (55B)** by **18% absolute** in simulation (Google Robot tasks), at 7× smaller.
 - Strong generalization to unseen objects, backgrounds, colors, and shapes across 5 robot embodiments (Google Robot, WidowX, Realman, Franka).
 
 ## The scaling insight (why this design is efficient)
-The standout ablation finding (source: CogACT (arXiv 2411.19650).pdf):
+The standout ablation finding:
 - **Sequential diffusion modeling ≫ single-step prediction** (predicting 15 future steps is best).
 - **Transformers > MLPs** for the action module (attention is better at sequence modeling).
 - **The action module scales favorably**: adding a few hundred M params to the DiT — *minor* next to the 7B VLM — yields sizable gains. Average success rises roughly **linearly in log(action-module size)** (DiT-Large, 308M → best). So a **dedicated, scalable action head is a cheaper axis to scale a VLA** than growing the whole VLM.
 
 ## Adaptive Action Ensemble (a secondary contribution)
-Because the model predicts future actions at every step, the action for time *t* was also predicted at earlier steps. CogACT fuses these candidate predictions, weighting each by the **cosine similarity** to the current prediction (so it doesn't average across *different* valid modes). This **Adaptive Ensemble** beats plain Action Chunking and the Temporal Ensemble from ACT (source: CogACT (arXiv 2411.19650).pdf).
+Because the model predicts future actions at every step, the action for time *t* was also predicted at earlier steps. CogACT fuses these candidate predictions, weighting each by the **cosine similarity** to the current prediction (so it doesn't average across *different* valid modes). This **Adaptive Ensemble** beats plain Action Chunking and the Temporal Ensemble from ACT.
 
 ## Where it sits in the VLA design space
 CogACT defines a fork in the road for VLAs:
 - **Token branch** ([[RT-2]], [[OpenVLA]]) — action = text tokens, one unified autoregressive model.
 - **Cognition–action branch** (CogACT) — VLM does cognition, a separate **diffusion** module does precise continuous control.
 
-It shares [[OpenVLA]]'s backbone (DINOv2+SigLIP+Llama-2) but replaces the token head with a diffusion head — a clean A/B that isolates *the action representation* as the thing that matters. The remaining queued paper, [[OE-VLA]], extends the line further.
+It shares [[OpenVLA]]'s backbone (DINOv2+SigLIP+Llama-2) but replaces the token head with a diffusion head. It is tempting to credit the whole gain to diffusion, but the comparison changes several things at once: CogACT also predicts many future steps, ensembles them, and adds an action module. The paper's own ablation (simulation average) shows how much the horizon matters:
+
+| Future steps predicted | Success |
+|---|---|
+| 0 (current action only) | 42.8% |
+| 3 | 55.5% |
+| **15** | **62.5%** |
+| 31 | 51.2% |
+
+OpenVLA averages about 26% on the same three benchmarks. So over half of the gap comes from predicting a **sequence**, not from diffusion alone.
 
 ## Related pages
 - [[OpenVLA]] — same VLM backbone; CogACT's direct comparison target and the design it critiques
 - [[RT-2]] — origin of the action-as-tokens approach CogACT argues against
 - [[Vision-Language Model (VLM)]] — the cognition foundation
 - [[Robotics & Embodied AI Overview]] — the cluster this sits in
-- forward refs: [[OE-VLA]], [[Diffusion Models]] (the action module's generative method)
+- [[OE-VLA]] — keeps action tokens and widens the instruction side instead

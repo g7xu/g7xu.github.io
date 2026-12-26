@@ -1,6 +1,6 @@
 **Summary**: If $A$ and $B$ are regular, so are $A \cup B$, $A \cap B$, $\overline{A}$, $A^R$, $A \cdot B$ and $A^*$. Union, intersection and complement are easy with DFAs; reverse, concatenation and star are easy with NFAs, which are enough because of the subset construction.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -23,7 +23,7 @@ For the three NFA rows, the result is an NFA; the [[Subset construction]] turns 
 
 **Proof.** $M$ and $M'$ have the same $\delta$, so the same run on every $w$. The run ends in $Q \setminus F$ iff it does not end in $F$. So $w \in L(M') \iff w \notin A$. $\blacksquare$
 
-- Example: DFA for "contains $001$" with accept state $q_{001}$; accepting $\{q, q_0, q_{00}\}$ instead gives "avoids $001$".
+- Example: DFA for "contains $001$" ([[Deterministic finite automaton (DFA)#Examples]]) with accept state $s_{001}$; accepting $\{s_\varepsilon, s_0, s_{00}\}$ instead gives "avoids $001$".
 - Needs a **total** DFA: a hidden dead state must become accepting in the complement.
 - **Fails for NFAs**: a string with one accepting and one rejecting path stays accepted after the swap.
 
@@ -76,5 +76,4 @@ Union also has an NFA proof: put the two NFAs side by side and take $Q_0^A \cup 
 - [[Subset construction]]
 - [[Deterministic finite automaton (DFA)]]
 - [[Nondeterministic finite automaton (NFA)]]
-- [[Closure constructions]]
 - [[Showing a language is outside a class]]

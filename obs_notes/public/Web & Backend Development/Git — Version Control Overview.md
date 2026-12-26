@@ -1,12 +1,12 @@
 **Summary**: Git basics — commits, the three stages, HEAD, essential commands, branching, merge vs. rebase, and conflict resolution.
 
-**Last updated**: 2026-04-06
+**Last updated**: 2026-12-25
 
 ---
 
 
 Git is a **change-tracking system** — a form of **Version Control (Source Control)**.
-It tracks modifications, stores history, and manages collaboration. Git is optimized for **line-by-line tracking**, not binary files.
+It tracks modifications, stores history, and manages collaboration. It works best on text, where changes can be compared and merged **line by line**; binary files are stored, but cannot be merged that way.
 
 ---
 
@@ -29,6 +29,14 @@ Each commit includes:
 - **Message** — description of the change  
 - **Metadata** — author, timestamp, parent commit(s)
 
+The parent links turn history into a graph. A **branch** is only a movable name for one commit, which is why creating one is instant and why committing just moves the name forward:
+
+```
+A ← B ← C        main
+     ↖
+       D ← E     feature  ← HEAD
+```
+
 ---
 
 # Three Working Stages
@@ -41,7 +49,9 @@ Each commit includes:
 
 # HEAD Pointer
 
-**HEAD** points to *the latest commit of the currently checked-out branch*.
+**HEAD** marks where you are. It normally points to the *current branch*, which points to its latest commit.
+
+Checking out a commit directly gives a **detached HEAD**: HEAD holds the commit itself, so new commits belong to no branch. Run `git switch -c <name>` to keep them.
 
 ---
 
@@ -79,7 +89,7 @@ git status                    # Show current branch, staged changes, and unstage
 ## Basic Workflow
 
 ```bash
-git add .                     # Stage all modified files
+git add .                     # Stage all changes in this directory, including new files
 git add <file>                # Stage specific file
 git commit -m "message"       # Commit staged changes
 git diff                      # Show unstaged changes
@@ -104,14 +114,14 @@ git reflog                    # Shows every HEAD movement (great for recovery)
 
 ```bash
 git revert <commit>           # Safe: creates a commit that undoes another
-git reset <commit>            # Dangerous: rewrites history
+git reset <commit>            # Moves the branch; avoid on shared commits
 ```
 
 ### Reset Modes
 
 - **--soft** → Move HEAD only, keep changes staged  
 - **--mixed** (default) → Move HEAD, unstage changes  
-- **--hard** → Move HEAD and discard all changes permanently  
+- **--hard** → Move HEAD and discard uncommitted changes to tracked files. Those are gone; commits left behind can still be found with `git reflog`  
 
 ---
 
@@ -141,7 +151,7 @@ git merge <branch>            # Merge branch into current
 ## Stashing Changes
 
 ```bash
-git stash                     # Save uncommitted changes
+git stash                     # Save uncommitted changes to tracked files (-u adds untracked)
 git stash list                # View saved stashes
 git stash push -m "message"   # Save stash with description
 git stash pop                 # Apply & remove latest stash
@@ -190,15 +200,13 @@ Steps:
 ### **Merge**
 
 - Combines histories  
-- Creates a *merge commit*  
+- Creates a *merge commit*, unless the current branch has no new commits of its own: then Git just moves it forward (*fast-forward*)  
 - Keeps branching timeline intact  
 - Best for shared/public branches (safe)
 
 ### **Rebase**
 
-- Rewrites history by moving commits  
+- Rewrites history by replaying commits on a new base, which gives them new IDs  
 - Produces a cleaner, linear history  
 - Best for local work before pushing
 
-## Related pages
-- [[Software Development Lifecycle & System Design]]

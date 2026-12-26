@@ -1,6 +1,6 @@
 **Summary**: Shrinks a DFA to the fewest states possible by deleting unreachable states and merging states no input can tell apart. Every regular language has exactly one smallest DFA, up to renaming its states.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 

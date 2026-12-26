@@ -1,6 +1,6 @@
 **Summary**: A language is regular if some DFA recognizes it. It is a definition, not a theorem; the theorems say the same class comes out of NFAs too, and that it is closed under the six standard operations.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -18,7 +18,7 @@ $L$ is **regular** $\iff$ $L = L(M)$ for some [[Deterministic finite automaton (
 |---|---|
 | DFA | the definition |
 | NFA | [[Subset construction]]: every NFA has an equivalent DFA; every DFA is already an NFA |
-| Regular expression | equivalent to NFAs (not covered here yet) |
+| Regular expression | [[Kleene's theorem]]: every regex becomes an NFA, and every DFA becomes a regex |
 
 So "regular" may be shown with whichever model is easiest.
 

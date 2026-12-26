@@ -1,8 +1,8 @@
 **Summary**: Creation → review → implementation → maintenance. Review's value = the org's combined experience lands *while changes are cheap*; the process needs named reviewers, sign-off, and time bounds or it stalls.
 
-**Sources**: references/Technical Communication/Design Docs at Google.md; references/Technical Communication/How to write a good software design doc.md; references/Technical Communication/The Power of “Yes, if” Iterating on our RFC Process.md *(truncated clip)*
+**Sources**: references/Technical Communication/Design Docs at Google.md; references/Technical Communication/How to write a good software design doc.md; references/Technical Communication/The Power of “Yes, if” Iterating on our RFC Process.md
 
-**Last updated**: 2026-07-06
+**Last updated**: 2026-12-25
 
 ---
 
@@ -27,9 +27,11 @@
 
 ## Org-level reliability (Squarespace, "Yes, if")
 
-- Problem the post solves: RFCs not getting *deep* review, from the *right* people, with a clear *done* signal
-- Their answer: opinionated template + standing **Architecture Review** board; used for big calls — adopting **Go** as first-class infra language, switching to **gRPC**; old Infrastructure Council → community forum
-- ⚠️ Clip truncated (only closing paragraphs saved) — the "Yes, if" philosophy + template details need re-download + verification
+- Problem: RFCs were not getting *deep* review, or not from the *right* people
+- **"Yes, if"** — an approver says yes on stated conditions instead of blocking; the options are "yes" or "not yet", never a bare no. The author learns exactly what would earn approval and can proceed without another round
+- **Opinionated template** — named approvers, a status saying what kind of feedback is wanted, sections for alternatives, dependencies and operations
+- **Architecture Review** — twice-weekly meeting, one hour per major RFC, about ten people around a small core of senior engineers. The last 10 minutes go round the room: "yes", or what would have to change. Aim: rough consensus, not unanimity
+- Used for big calls such as adopting **Go** for infrastructure and switching to **gRPC**; the older, larger Infrastructure Council became a community forum
 - Scale contrast (Google): one central senior-reviewer mailing list worked small (uniform design culture) → infeasible large → per-team recurring review meetings
 
 ## Related pages
