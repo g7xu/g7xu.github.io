@@ -36,6 +36,13 @@ it('leaves out the vault log, but not a note that shares its name', () => {
   expect(loadNotes(root).map((note) => note.folder)).toEqual(['Math']);
 });
 
+it('leaves out the personal folders, however deep the note sits', () => {
+  write('Personal Finance/Budgeting.md');
+  write('Job Application/Prep/Checklist.md');
+  write('Math/Personal Finance/Interest.md');
+  expect(loadNotes(root).map((note) => note.id)).toEqual(['Interest']);
+});
+
 it('throws when the vault is missing', () => {
   expect(() => loadNotes(path.join(root, 'gone'))).toThrow();
 });
