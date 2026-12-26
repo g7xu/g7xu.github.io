@@ -198,6 +198,21 @@ export function extractMath(src: string): {
   return { text, blocks };
 }
 
+/**
+ * Gives a wiki link its address. `note` is empty for a link to a heading of the
+ * note being rendered, and `heading` is a slug or empty. A link gets no href
+ * when nothing is returned.
+ */
+export type LinkHref = (note: string, heading: string) => string | undefined;
+
+/**
+ * Addresses for the graph reader, which opens a note by its hash and scrolls to
+ * headings itself. A fragment is rendered without knowing which note it is, so
+ * links to its own headings are left for the reader to address.
+ */
+export const readerHref: LinkHref = (note) =>
+  note ? encodeHash(note) : undefined;
+
 /** `$` is escaped too, or extractMath would pair it up inside the attribute. */
 const escapeAttribute = (value: string) =>
   value.replace(/[&"<>$]/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -210,7 +225,12 @@ export function convertWikiSyntax(
   content: string,
   notes: NoteLookup,
   restore: MaskedCode['restore'] = (text) => text,
+  href: LinkHref = readerHref,
 ): string {
+  const hrefAttribute = (note: string, heading: string) => {
+    const address = href(note, heading);
+    return address === undefined ? '' : ` href="${escapeAttribute(address)}"`;
+  };
   return content
     .replace(EMBED_RE, (_, inner: string) => {
       const image = parseImageEmbed(inner);
@@ -226,7 +246,7 @@ export function convertWikiSyntax(
 
       if (!note && heading) {
         const text = alias?.trim() ?? source.replace(/^#\s*/, '');
-        return `<a class="wiki-link heading-link" data-heading="${slug}" title="${escapeAttribute(`Jump to: ${heading}`)}">${text}</a>`;
+        return `<a class="wiki-link heading-link"${hrefAttribute('', slug)} data-heading="${slug}" title="${escapeAttribute(`Jump to: ${heading}`)}">${text}</a>`;
       }
 
       const text = alias?.trim() ?? source;
@@ -235,6 +255,6 @@ export function convertWikiSyntax(
       }
       const title = heading ? `Go to: ${note} § ${heading}` : `Go to: ${note}`;
       const anchor = heading ? ` data-heading="${slug}"` : '';
-      return `<a class="wiki-link" href="${encodeHash(note)}" data-note-id="${escapeAttribute(note)}"${anchor} title="${escapeAttribute(title)}">${text}</a>`;
+      return `<a class="wiki-link"${hrefAttribute(note, slug)} data-note-id="${escapeAttribute(note)}"${anchor} title="${escapeAttribute(title)}">${text}</a>`;
     });
 }

@@ -10,6 +10,21 @@ export const NOTES_DIR = 'obs_notes/public';
 /** Vault bookkeeping that is tracked with the notes but is not one of them. */
 const UNPUBLISHED = new Set(['log.md']);
 
+/**
+ * Top-level folders that stay in the vault but off the site: every page here
+ * is indexed under the owner's name, and these are personal working notes.
+ */
+const UNPUBLISHED_FOLDERS = new Set([
+  'Job Application',
+  'Personal Brand',
+  'Personal Finance',
+]);
+
+const isPublished = (file: string) =>
+  file.endsWith('.md') &&
+  !UNPUBLISHED.has(file) &&
+  !UNPUBLISHED_FOLDERS.has(file.split('/')[0]);
+
 /** Paths are `/`-separated and relative to `root`; throws if `root` is missing. */
 export function listFiles(root: string): string[] {
   return readdirSync(root, { recursive: true, withFileTypes: true })
@@ -26,7 +41,7 @@ export function listFiles(root: string): string[] {
 /** Every published note in the vault. */
 export function loadNotes(root: string = NOTES_DIR): WikiNote[] {
   return listFiles(root)
-    .filter((file) => file.endsWith('.md') && !UNPUBLISHED.has(file))
+    .filter(isPublished)
     .map((file) => {
       const folder = path.posix.dirname(file);
       return {

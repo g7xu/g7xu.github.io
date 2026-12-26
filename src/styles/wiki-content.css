@@ -1,0 +1,229 @@
+/* A rendered note, wherever it is shown: the graph's reader panel and the
+   note's own page. --md-text is the size of running text; the panel's size is
+   the default. */
+
+.md-body {
+  overflow-wrap: break-word;
+}
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4,
+.md-body h5,
+.md-body h6 {
+  color: var(--fg);
+  font-weight: 600;
+  margin: 1.2em 0 0.4em;
+  line-height: 1.3;
+}
+.md-body h1 {
+  font-size: 1.3rem;
+}
+.md-body h2 {
+  font-size: 1.1rem;
+}
+.md-body h3 {
+  font-size: 1rem;
+}
+.md-body p {
+  margin: 0.5em 0;
+  line-height: 1.65;
+  font-size: var(--md-text, 0.875rem);
+}
+.md-body ul,
+.md-body ol {
+  margin: 0.4em 0 0.4em 1.4em;
+  font-size: var(--md-text, 0.875rem);
+  line-height: 1.6;
+}
+.md-body li {
+  margin: 0.15em 0;
+}
+.md-body strong {
+  color: var(--fg);
+}
+.md-body code {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+  font-size: 0.8rem;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+}
+.md-body pre {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin: 0.75em 0;
+}
+.md-body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+}
+.md-body table {
+  /* block + auto overflow: wide tables scroll in place instead of
+     stretching the note past the panel on phones */
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: var(--md-text, 0.875rem);
+}
+.md-body th,
+.md-body td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+.md-body th {
+  background: var(--bg-surface);
+  font-weight: 600;
+}
+.md-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1rem 0;
+}
+.md-body blockquote {
+  border-left: 3px solid var(--fg);
+  padding-left: 0.75rem;
+  color: var(--fg-muted);
+  margin: 0.75em 0;
+  font-style: italic;
+}
+
+.md-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 0.5em 0;
+}
+
+.md-body .katex-display {
+  /* Padding keeps tall delimiters clear of the clipped vertical edge. */
+  padding: 0.25rem 0;
+  overflow: auto hidden;
+}
+
+.wiki-link {
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--fg);
+  cursor: pointer;
+  font-weight: 500;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.wiki-link.unresolved {
+  color: var(--fg-muted);
+  border-bottom-color: var(--fg-muted);
+  cursor: default;
+}
+
+/* ── Obsidian-style callouts ── */
+.md-body .callout {
+  border-left: 4px solid var(--callout-accent, var(--fg));
+  background: var(--callout-bg, var(--bg-surface));
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  font-style: normal;
+}
+.md-body .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 0.5rem;
+}
+.md-body .callout-title svg {
+  color: var(--callout-accent);
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}
+.md-body .callout-body > *:first-child {
+  margin-top: 0;
+}
+.md-body .callout-body > *:last-child {
+  margin-bottom: 0;
+}
+
+.md-body .callout-note {
+  --callout-accent: var(--accent-ink);
+  --callout-bg: #eff6ff;
+}
+.md-body .callout-info {
+  --callout-accent: #06b6d4;
+  --callout-bg: #ecfeff;
+}
+.md-body .callout-tip {
+  --callout-accent: #14b8a6;
+  --callout-bg: #f0fdfa;
+}
+.md-body .callout-question {
+  --callout-accent: #e9973f;
+  --callout-bg: #fff7ed;
+}
+.md-body .callout-warning {
+  --callout-accent: #eab308;
+  --callout-bg: #fefce8;
+}
+.md-body .callout-danger {
+  --callout-accent: #ef4444;
+  --callout-bg: #fef2f2;
+}
+.md-body .callout-failure {
+  --callout-accent: #dc2626;
+  --callout-bg: #fef2f2;
+}
+.md-body .callout-bug {
+  --callout-accent: #e11d48;
+  --callout-bg: #fff1f2;
+}
+.md-body .callout-example {
+  --callout-accent: #a855f7;
+  --callout-bg: #faf5ff;
+}
+.md-body .callout-quote {
+  --callout-accent: var(--fg-muted);
+  --callout-bg: var(--bg);
+}
+.md-body .callout-success {
+  --callout-accent: #22c55e;
+  --callout-bg: #f0fdf4;
+}
+.md-body .callout-abstract {
+  --callout-accent: #0ea5e9;
+  --callout-bg: #f0f9ff;
+}
+
+/* ── Multi-Column Markdown (Obsidian plugin) ── */
+.md-body .multi-column {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1rem 0;
+  align-items: start;
+}
+/* Lets a wide formula or table scroll instead of widening its column. */
+.md-body .multi-column-col {
+  min-width: 0;
+}
+.md-body .multi-column-col > *:first-child {
+  margin-top: 0;
+}
+.md-body .multi-column-col > *:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 768px) {
+  .md-body .multi-column {
+    grid-template-columns: 1fr !important;
+  }
+}
