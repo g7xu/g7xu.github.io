@@ -313,6 +313,64 @@ test.describe('learning wiki', () => {
     await page.locator('.mobile-note-item').first().click();
     await expect(page.locator('#note-body')).toBeVisible();
   });
+
+  test('a note page opens its note in the graph', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    const index = page.locator('.wiki-index');
+    await expect(index).toBeHidden();
+    // A title with punctuation has to survive the trip through the hash.
+    const entry = index.locator('a', { hasText: '(' }).first();
+    const id = (await entry.textContent())!;
+
+    await page.goto((await entry.getAttribute('href'))!);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(id);
+    await page.getByRole('link', { name: 'Open in graph' }).click();
+    await expect(page.locator('#note-title')).toHaveText(id);
+    await expect(page.locator('#note-body')).not.toBeEmpty();
+  });
+});
+
+test.describe('learning wiki without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the graph page links to every note', async ({ page }) => {
+    await page.goto('/learning-wiki/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Learning Wiki',
+    );
+    const links = page.locator('.wiki-index a');
+    await expect(links.first()).toBeVisible();
+    const data = await page.locator('#wiki-data').textContent();
+    await expect(links).toHaveCount(JSON.parse(data!).notes.length);
+  });
+
+  test('a note page shows the note and leads to the next one', async ({
+    page,
+  }) => {
+    await page.goto('/learning-wiki/');
+    const linksOut = /class="wiki-link" href="\/learning-wiki\//;
+    let url = '';
+    for (const entry of await page.locator('.wiki-index a').all()) {
+      const href = (await entry.getAttribute('href'))!;
+      const html = await (await page.request.get(href)).text();
+      if (html.includes('class="katex"') && linksOut.test(html)) url = href;
+      if (url) break;
+    }
+
+    await page.goto(url);
+    await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty();
+    await expect(page.locator('.md-body p').first()).toBeVisible();
+    await expect(page.locator('.md-body .katex').first()).toBeVisible();
+    await expect(page.locator('#note-body')).toHaveCount(0);
+
+    const link = page
+      .locator('.md-body a.wiki-link[href^="/learning-wiki/"]')
+      .first();
+    const target = (await link.getAttribute('data-note-id'))!;
+    await link.click();
+    await expect(page).not.toHaveURL(url);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(target);
+  });
 });
 
 test('travel draws the map', async ({ page }) => {

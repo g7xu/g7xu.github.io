@@ -1,12 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/learning-wiki.css';
+import '../styles/wiki-content.css';
 // Must stay the KaTeX release that wiki-render.ts renders with; fonts ship with it.
 import 'katex/dist/katex.min.css';
 import { buildWikiData } from '../scripts/wiki-build';
 import { loadNotes } from '../scripts/wiki-notes';
+import { groupByFolder } from '../scripts/wiki-pages';
 
-const data = buildWikiData(loadNotes());
+const notes = loadNotes();
+const data = buildWikiData(notes);
+const folders = groupByFolder(notes);
 // Escaped so that no note title can close the script element.
 const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
@@ -15,6 +19,10 @@ const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
   title="Learning Wiki"
   description="Jason Xu's learning wiki: linked notes on computer science, machine learning, personal finance and more."
 >
+  {/* Runs before the first paint, so that the index never flashes. */}
+  <script is:inline slot="head">
+    document.documentElement.classList.add('wiki-js');
+  </script>
   <style is:global>
     html,
     body {
@@ -25,6 +33,7 @@ const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
       display: none;
     }
   </style>
+  <h1 class="wiki-heading">Learning Wiki</h1>
   {data.notes.length === 0 ? (
     <div class="wiki-empty">
       <p>
@@ -34,6 +43,25 @@ const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
     </div>
   ) : (
     <div class="wiki-shell panel-collapsed" id="wiki-shell">
+      {/* The only links to the notes' pages that are in the HTML itself, which
+            is all that a reader without scripts gets. Stays in the document
+            once the script has run, hidden by .wiki-js. */}
+      <nav class="wiki-index" aria-label="All notes">
+        <div class="wiki-index-columns">
+          {folders.map(({ folder, pages }) => (
+            <section>
+              {folder && <h2>{folder.replaceAll('/', ' / ')}</h2>}
+              <ul>
+                {pages.map(({ id, url }) => (
+                  <li>
+                    <a href={url}>{id}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </nav>
       {/* .panel-collapsed / .collapsed are server-rendered so there is no
             open→close flash on load. */}
       <button

@@ -11,7 +11,9 @@ import {
   extractMath,
   maskCode,
   MATH_SLOT_RE,
+  readerHref,
   type ExtractedMath,
+  type LinkHref,
 } from './wiki-parse';
 
 const markdown = new Marked({
@@ -34,7 +36,8 @@ function restoreMath(html: string, blocks: ExtractedMath[]): string {
 }
 
 /**
- * Renders one Obsidian note to HTML. `notes` decides which wiki links resolve.
+ * Renders one Obsidian note to HTML. `notes` decides which wiki links resolve
+ * and `href` where they lead.
  *
  * Code stays masked until marked runs, because none of the rewrites before it
  * can tell code from prose.
@@ -42,9 +45,10 @@ function restoreMath(html: string, blocks: ExtractedMath[]): string {
 export function renderNote(
   content: string,
   notes: { has(id: string): boolean },
+  href: LinkHref = readerHref,
 ): string {
   const code = maskCode(content);
-  const linked = convertWikiSyntax(code.text, notes, code.restore);
+  const linked = convertWikiSyntax(code.text, notes, code.restore, href);
   const { text, blocks } = extractMath(padMultiColumnMarkers(linked));
   const html = markdown.parse(code.restore(text), { async: false });
   return restoreMath(addHeadingIds(html, blocks), blocks);

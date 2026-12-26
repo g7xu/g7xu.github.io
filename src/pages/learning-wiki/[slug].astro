@@ -1,0 +1,150 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/blog.css';
+import '../../styles/wiki-content.css';
+// Must stay the KaTeX release that wiki-render.ts renders with; fonts ship with it.
+import 'katex/dist/katex.min.css';
+import { loadNotes } from '../../scripts/wiki-notes';
+import {
+  assignSlugs,
+  collectLinks,
+  demoteHeadings,
+  describeNote,
+  graphUrl,
+  pageHref,
+  pageUrl,
+  WIKI_URL,
+} from '../../scripts/wiki-pages';
+import { renderNote } from '../../scripts/wiki-render';
+
+// Keeps the dev server's static paths fresh, as in notes/[file].html.ts.
+if (import.meta.env.DEV) {
+  import.meta.glob('/obs_notes/public/**/*.md', { query: '?raw', eager: true });
+}
+
+export const getStaticPaths = (() => {
+  const notes = loadNotes();
+  const noteSlugs = assignSlugs(notes);
+  const slugs = new Map(notes.map((note, i) => [note.id, noteSlugs[i]]));
+  const links = collectLinks(notes);
+  const href = pageHref(slugs);
+  const toPages = (ids: string[]) =>
+    ids.map((id) => ({ id, url: pageUrl(slugs.get(id)!) }));
+  return notes.map((note, i) => ({
+    params: { slug: noteSlugs[i] },
+    props: {
+      id: note.id,
+      folder: note.folder,
+      description: describeNote(note.content),
+      html: demoteHeadings(renderNote(note.content, slugs, href)),
+      outgoing: toPages(links.get(note.id)!.outgoing),
+      incoming: toPages(links.get(note.id)!.incoming),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { id, folder, description, html, outgoing, incoming } = Astro.props;
+const linkLists = [
+  { heading: 'Links to', pages: outgoing },
+  { heading: 'Linked from', pages: incoming },
+].filter(({ pages }) => pages.length > 0);
+---
+
+<BaseLayout
+  title={id}
+  description={description || `${id}, a note in the learning wiki.`}
+>
+  <article class="blog-post-container wiki-page">
+    <header class="blog-post-header">
+      <nav class="wiki-page-crumbs" aria-label="Breadcrumb">
+        <a href={WIKI_URL}>Learning Wiki</a>
+        {folder.split('/').map((name) => name && <span>{name}</span>)}
+      </nav>
+      <h1 class="blog-post-title">{id}</h1>
+      <a class="wiki-page-graph" href={graphUrl(id)}>
+        Open in graph
+      </a>
+    </header>
+    <div class="md-body" set:html={html} />
+    {linkLists.length > 0 && (
+      <footer class="wiki-page-links">
+        {linkLists.map(({ heading, pages }) => (
+          <section>
+            <h2>{heading}</h2>
+            <ul>
+              {pages.map((page) => (
+                <li>
+                  <a href={page.url}>{page.id}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </footer>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .wiki-page-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+  .wiki-page-crumbs a {
+    color: inherit;
+  }
+  .wiki-page-crumbs span::before {
+    content: '/';
+    margin-right: 0.5rem;
+  }
+  .wiki-page-graph {
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+  }
+
+  /* The reader panel's sizes suit a narrow column; a page reads at body size. */
+  .wiki-page :global(.md-body) {
+    --md-text: 1rem;
+  }
+  .wiki-page :global(.md-body h2) {
+    font-size: 1.45rem;
+  }
+  .wiki-page :global(.md-body h3) {
+    font-size: 1.2rem;
+  }
+  .wiki-page :global(.md-body h4) {
+    font-size: 1.05rem;
+  }
+  .wiki-page :global(.md-body :is(h2, h3, h4, h5, h6)) {
+    /* Clears the sticky navbar when a link lands on the heading. */
+    scroll-margin-top: 5rem;
+  }
+
+  .wiki-page-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .wiki-page-links h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .wiki-page-links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.7;
+  }
+</style>
