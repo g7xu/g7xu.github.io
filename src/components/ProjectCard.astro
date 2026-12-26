@@ -46,9 +46,11 @@ if (project.image && !image) {
   </h3>
   <p class="description">{project.description}</p>
   <div class="project-links">
-    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-      GitHub
-    </a>
+    {project.githubUrl && (
+      <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+    )}
     {project.websiteUrl && (
       <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer">
         Website

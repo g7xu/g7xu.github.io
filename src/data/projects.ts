@@ -1,13 +1,26 @@
-export interface Project {
-  title: string;
-  description: string;
-  categories: string[];
-  githubUrl: string;
-  websiteUrl?: string;
-  /** Filename in `src/assets/projects/`. */
-  image?: string;
-}
+/** The homepage sections, in `src/pages/index.astro`. */
+export type ProjectCategory =
+  | 'spotlight'
+  | 'building-the-wheel'
+  | 'full-stack-applications'
+  | 'data-science';
 
+/** The card opens the website if there is one, otherwise the GitHub page. */
+type ProjectLinks =
+  | { githubUrl: string; websiteUrl?: string }
+  | { githubUrl?: undefined; websiteUrl: string };
+
+export type Project = ProjectLinks & {
+  title: string;
+  /** One sentence: what it does and for whom. */
+  description: string;
+  /** The project appears once in each section listed. */
+  categories: [ProjectCategory, ...ProjectCategory[]];
+  /** Filename in `src/assets/projects/`. Shown whole in a 16:9 box. */
+  image?: string;
+};
+
+// Each section shows its projects in this order.
 const allProjects: Project[] = [
   {
     title: 'SHOPPING-CART',
@@ -94,6 +107,6 @@ const allProjects: Project[] = [
   },
 ];
 
-export function getProjectsByCategory(category: string): Project[] {
+export function getProjectsByCategory(category: ProjectCategory): Project[] {
   return allProjects.filter((p) => p.categories.includes(category));
 }
