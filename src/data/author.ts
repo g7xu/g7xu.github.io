@@ -6,7 +6,7 @@ const personDescription =
 
 export const author = {
   name: 'Guoxuan Xu',
-  /** The name he goes by in English; also how older pages and profiles refer to him. */
+  /** The English name used day to day and on older profiles. */
   alternateName: 'Jason Xu',
   location: 'Stanford, CA',
   email,

@@ -20,7 +20,7 @@ const websiteSchema = {
   author: { '@id': personId },
 };
 
-// The full Person lives only on the homepage, the one page that is about him;
+// The full Person lives only on the homepage, the one page that is about the owner;
 // everywhere else the WebSite's author points at it by id.
 const profileSchema = Astro.url.pathname === '/' && {
   '@context': 'https://schema.org',
