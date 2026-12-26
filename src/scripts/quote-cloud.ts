@@ -1,4 +1,4 @@
-import { quotes, type Quote } from '../data/quotes';
+import { quotes, weightOf, type Quote } from '../data/quotes';
 
 interface FontVariant {
   family: string;
@@ -33,8 +33,9 @@ const FONTS: FontVariant[] = [
   { family: "'Manrope', sans-serif", weight: 700, italic: false },
 ];
 
-const DEFAULT_WEIGHT = 3;
 const SIZE: Record<number, number> = { 1: 15, 2: 18, 3: 23, 4: 30, 5: 42 }; // weight -> base px
+/** Base px for a weight outside SIZE. */
+const FALLBACK_SIZE = SIZE[3];
 
 /** Widest stage, in px, that opens zoomed in rather than fitted. */
 const NARROW_STAGE = 768;
@@ -42,8 +43,6 @@ const NARROW_STAGE = 768;
 const READABLE_SCALE = 0.7;
 /** How long, in ms, the cloud waits for webfonts before packing with fallbacks. */
 const FONT_WAIT = 2500;
-
-const weightOf = (q: Quote): number => q.weight ?? DEFAULT_WEIGHT;
 
 // small deterministic pseudo-random so the layout is stable (no Math.random)
 function rng(seed: number): number {
@@ -64,8 +63,18 @@ const stage = document.getElementById('qc-stage');
 const world = document.getElementById('qc-world');
 const measure = document.getElementById('qc-measure');
 
+/** Hands the page back to the server-rendered list; see `.qc-cloud` in quote-cloud.css. */
+function fallBackToList(): void {
+  document.documentElement.classList.remove('qc-cloud');
+}
+
 if (stage && world && measure && quotes.length > 0) {
-  initQuoteCloud(stage, world, measure);
+  try {
+    initQuoteCloud(stage, world, measure);
+  } catch (error) {
+    fallBackToList();
+    throw error;
+  }
 }
 
 function initQuoteCloud(
@@ -113,8 +122,7 @@ function initQuoteCloud(
     fig.style.fontFamily = font.family;
     fig.style.fontWeight = String(font.weight);
     fig.style.fontStyle = font.italic ? 'italic' : 'normal';
-    fig.style.fontSize =
-      Math.round((SIZE[w] ?? SIZE[DEFAULT_WEIGHT]) * jitter) + 'px';
+    fig.style.fontSize = Math.round((SIZE[w] ?? FALLBACK_SIZE) * jitter) + 'px';
     // Capped by stage width so that no quote is wider than a phone's screen.
     fig.style.maxWidth =
       Math.min(Math.round(150 + w * 40), Math.round(stage.clientWidth * 0.85)) +
@@ -422,7 +430,10 @@ function initQuoteCloud(
   }
 
   layoutStage();
-  void start();
+  start().catch((error: unknown) => {
+    fallBackToList();
+    throw error;
+  });
 
   // debounced full re-pack on resize so the cloud reshapes to the new window aspect
   let rt = 0;

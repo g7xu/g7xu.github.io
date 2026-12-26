@@ -17,6 +17,16 @@
   animation: sidebar-slide-left 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
+.sidebar-name {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  animation: sidebar-slide-left 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: 0.06s;
+}
+
 .sidebar-location {
   display: flex;
   align-items: center;
@@ -87,6 +97,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar-avatar,
+  .sidebar-name,
   .sidebar-location,
   .sidebar-link {
     animation: none;

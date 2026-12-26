@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { quotes } from '../src/data/quotes';
 
 let failures: string[];
 
@@ -30,6 +31,36 @@ test.describe('home', () => {
     await page.goto('/');
     await expect(page.locator('.sidebar-avatar')).toBeVisible();
     await expect(page.locator('.swarm-skip')).toBeHidden();
+  });
+
+  test('names its owner to readers and to machines', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('swarm-seen', '1'));
+    await page.goto('/');
+    await expect(page.locator('.navbar-brand')).toHaveText('Guoxuan Xu');
+    await expect(page.locator('.navbar-brand')).toBeVisible();
+    await expect(page.locator('.sidebar-name')).toHaveText('Guoxuan Xu');
+    await expect(page.locator('.sidebar-name')).toBeVisible();
+
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((scripts) =>
+        scripts.map((script) => JSON.parse(script.textContent!)),
+      );
+    const profiles = blocks.filter((block) => block['@type'] === 'ProfilePage');
+    expect(profiles).toHaveLength(1);
+    expect(profiles[0].mainEntity.name).toBe('Guoxuan Xu');
+
+    const site = blocks.find((block) => block['@type'] === 'WebSite');
+    expect(site.author['@id']).toBe(profiles[0].mainEntity['@id']);
+  });
+
+  test('crawlers get robots.txt and the sitemap it points to', async ({
+    request,
+  }) => {
+    const robots = await request.get('/robots.txt');
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain('/sitemap-index.xml');
+    expect((await request.get('/sitemap-index.xml')).status()).toBe(200);
   });
 
   test('a first-time visitor can skip the tour', async ({ page }) => {
@@ -557,6 +588,23 @@ test.describe('travel map', () => {
 test('quotes fills the cloud', async ({ page }) => {
   await page.goto('/quotes/');
   await expect(page.locator('#qc-world figure').first()).toBeAttached();
+});
+
+test.describe('quotes without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every quote is readable as a list', async ({ page }) => {
+    await page.goto('/quotes/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quotes');
+    await expect(page.locator('blockquote')).toHaveCount(quotes.length);
+
+    const known = page.locator('figure', {
+      hasText: 'In me the tiger sniffs the rose.',
+    });
+    await expect(known.locator('blockquote')).toBeVisible();
+    await expect(known.locator('figcaption')).toHaveText('Siegfried Sassoon');
+    await expect(page.locator('#qc-stage')).toBeHidden();
+  });
 });
 
 test('quotes render with fallback fonts and re-pack once the real ones arrive', async ({
