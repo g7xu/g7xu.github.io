@@ -1,10 +1,10 @@
-**Summary**: Recognition maps pixels to concepts. This page covers the taxonomy of recognition tasks (all framed as classification), why recognition is hard (three kinds of variation), and why the field shifted from hand-written rules to data-driven machine learning.
+**Summary**: Recognition maps pixels to concepts. This page covers the taxonomy of recognition tasks (built around classification), why recognition is hard (three kinds of variation), and why the field shifted from hand-written rules to data-driven machine learning.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
-Recognition is the **second half** of the course. The first half was about *models* (geometry, photometry, robust estimation) — the power of a few parameters. Recognition is about the power of **data**.
+Geometry, photometry and robust estimation rely on *models*: the power of a few parameters. Recognition relies on the power of **data**.
 
 ## The four recognition questions
 Every recognition problem is really a question we ask of an image:
@@ -14,7 +14,7 @@ Every recognition problem is really a question we ask of an image:
 - **Where is it?** → object detection
 - **What are they doing?** → activity recognition
 
-**All of these are classification problems**: choose one class from a list of possible candidates. Classification is the most basic recognition problem.
+**Classification is the common core**: choose one class from a list of candidates. Some tasks add more: detection also predicts *where*, by regressing box coordinates.
 
 ## Task taxonomy
 Using one street scene as a running example:
@@ -59,10 +59,10 @@ Recognition hit an inflection point around **2012**, when three things came toge
 2. **Deep learning** — methods able to ingest that data
 3. **GPU technology** — highly parallel compute to train large networks (cf. NVIDIA)
 
-ImageNet top error rates fell from ~25% (2011) to below the **human level (~5%)** by 2015.
+ImageNet **top-5** error (the true label is not among the 5 guesses) fell from ~25% (2011) to below the **human level (~5%)** by 2015.
 
-## What's next
-The course looks at [[Discriminative vs Generative Methods|discriminative vs. generative]] methods, then families of recognition methods — **retrieval** (see [[Image Retrieval (Bag of Words)]]), **classification**, and **deep learning / [[Neural Network|neural networks]]**.
+## Where this leads
+Two ways to set up the learning, [[Discriminative vs Generative Methods|discriminative vs. generative]], and three families of methods — **retrieval** (see [[Image Retrieval (Bag of Words)]]), **classification**, and **deep learning / [[Neural Network|neural networks]]**.
 
 ## Related pages
 - [[Computer Vision Overview]]
@@ -72,4 +72,4 @@ The course looks at [[Discriminative vs Generative Methods|discriminative vs. ge
 - [[Feature Detection]]
 - [[Two-View Reconstruction]]
 - [[RANSAC]]
-- [[ML Overview]]
+- [[ML overview]]

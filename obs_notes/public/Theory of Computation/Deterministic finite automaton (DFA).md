@@ -1,6 +1,6 @@
 **Summary**: A DFA is a machine with a fixed, finite memory (its states) that reads the input once, left to right, with exactly one move per symbol, and accepts if it ends in an accept state.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -25,12 +25,25 @@ A DFA is a 5-tuple $M = (Q, \Sigma, \delta, q_0, F)$:
 - $M$ **accepts** $w$ iff the run ends in an accept state: $r_n \in F$.
 - Every string has **exactly one** run, so every string is either accepted or rejected.
 - $L(M)$ = all strings $M$ accepts; $M$ **recognizes** $L(M)$.
+- **Whole-string version of $\delta$**: $\delta^*(q, w)$ = the state reached from $q$ after reading all of $w$. Formally $\delta^*(q, \varepsilon) = q$ and $\delta^*(q, wa) = \delta(\delta^*(q, w), a)$. So $M$ accepts $w$ iff $\delta^*(q_0, w) \in F$.
+
 ## Examples
 
 | Language over $\{0,1\}$ | States remember                          | DFA                                                          |
 | ----------------------- | ---------------------------------------- | ------------------------------------------------------------ |
 | odd number of 1s        | parity of 1s so far                      | 2 states $p$ (start), $q$ (accept); 0 stays, 1 swaps         |
-| contains $001$          | longest suffix that is a prefix of $001$ | $q, q_0, q_{00}, q_{001}$; $q_{001}$ accepting and absorbing |
+| contains $001$          | longest suffix that is a prefix of $001$ | $s_\varepsilon$ (start), $s_0, s_{00}, s_{001}$; table below     |
+
+The DFA for "contains $001$"; each name says which prefix has been matched, and $s_{001}$ is the only accept state:
+
+| | on 0 | on 1 |
+|---|---|---|
+| $s_\varepsilon$ (start) | $s_0$ | $s_\varepsilon$ |
+| $s_0$ | $s_{00}$ | $s_\varepsilon$ |
+| $s_{00}$ | $s_{00}$ | $s_{001}$ |
+| $s_{001}$ (accept) | $s_{001}$ | $s_{001}$ |
+
+In $s_{00}$ a further 0 stays put, because the last two symbols are still $00$.
 
 ## Related pages
 

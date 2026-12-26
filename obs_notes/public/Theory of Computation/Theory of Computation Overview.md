@@ -1,6 +1,6 @@
 **Summary**: Sub-index for the theory of computation. Every part asks the same question, what a machine can decide about a language, under a different limit on the machine: finite memory, no limit, or limited time and space.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -14,7 +14,7 @@ Read the map top to bottom: a **limit on the machine** → the **machine model**
 |---|---|---|---|---|
 | [[Automata Overview]] | finite memory | DFA = NFA = regex | regular | pumping lemma, Myhill-Nerode |
 | [[Computability Overview]] | no limit | Turing machine | decidable | halting problem, reductions, Rice |
-| [[Complexity Overview]] | limited time / space | TM with a budget | P, NP, PSPACE | NP-complete (probably not in P) |
+| Complexity | limited time / space | TM with a budget | P, NP, PSPACE | NP-complete (probably not in P) |
 
 ## How the classes nest
 
@@ -35,17 +35,16 @@ Read the map top to bottom: a **limit on the machine** → the **machine model**
 | coNP | "no" has a short proof that checks quickly (the complement is in NP) | TAUT |
 | Polynomial hierarchy | alternating $\exists$/$\forall$: $\Sigma_2$, $\Pi_2$, … ; sits inside PSPACE | — |
 | PSPACE | solvable in polynomial space | TQBF |
-| EXPTIME | solvable in exponential time; strictly bigger than P | — |
+| EXPTIME | solvable in exponential time; strictly bigger than P | "does $M$ accept $w$ within $t$ steps?", $t$ written in binary |
 
 ## Techniques across parts
 
-- [[Reductions]] — mapping, oracle and poly-time; reduce **from** the known-hard problem **to** the new one
-- [[Diagonalization]] — a machine that does the opposite of every machine on the list: $A_{TM}$ undecidable, hierarchy theorems
-- [[Closure constructions]] — product and subset constructions; closure as a route to non-regularity
-- [[Showing a language is outside a class]] — one standard tool per class
+- [[Mapping reductions|Reductions]] — mapping, oracle and poly-time; reduce **from** the known-hard problem **to** the new one
+- [[Universal TM, diagonalization and undecidability|Diagonalization]] — a machine that does the opposite of every machine on the list: $A_{TM}$ undecidable, hierarchy theorems
+- [[Closure properties of regular languages|Closure constructions]] — product and subset constructions; closure as a route to non-regularity
+- [[Showing a language is outside a class]] — the tools for regular, decidable and recognizable, and how to choose
 
 ## Related pages
 
 - [[Automata Overview]]
 - [[Computability Overview]]
-- [[Complexity Overview]]

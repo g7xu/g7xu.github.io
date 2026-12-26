@@ -1,6 +1,6 @@
-**Summary**: Interview strategy for linked-list problems — the recurring patterns and when to reach for each. Companion to [[Dynamic Programming]].
+**Summary**: Interview strategy for linked-list problems — the recurring patterns and when to reach for each. Bare numbers such as 143 are LeetCode problem numbers.
 
-**Last updated**: 2026-06-22
+**Last updated**: 2026-12-25
 
 ---
 
@@ -42,8 +42,9 @@ The interview-ready, O(1)-space technique behind *detect cycle / find entrance /
 - **Phase 1 — detect:** `slow` +1, `fast` +2. They meet ⇒ cycle. `fast` reaches `null` ⇒ no cycle.
 - **Phase 2 — entrance:** reset `slow` to the **head**, move **both +1** → they meet at the cycle's entrance.
 
-**The invariant to remember:** distance(`head → entrance`) **=** distance(`meeting point → entrance`).
-- Proof: a = head→entrance, b = entrance→meeting, c = meeting→entrance. slow travels `a+b`; fast travels `2(a+b)` = `a+b + loops` ⇒ `a+b` = loop length ⇒ **a = c**. Equal ⇒ both +1 meet at entrance.
+**The invariant to remember:** distance(`head → entrance`) **=** distance(`meeting point → entrance`) **+ some whole number of loops** (often zero).
+- Proof: a = head→entrance, b = entrance→meeting, c = meeting→entrance. The loop length is `L = b+c`. slow travels `a+b`; fast travels `2(a+b)`, and the extra `a+b` is whole loops ⇒ `a+b = mL` with `m ≥ 1` ⇒ **`a = c + (m−1)L`**. Extra loops end where they started, so after `a` steps of +1 both pointers are at the entrance.
+- Example: tail `a = 5`, loop `L = 3`. They meet at `b = 1`, so `c = 2`, and `5 = 2 + 1·3`.
 
 ```python
 # Linked list — detect + find entrance
@@ -78,8 +79,9 @@ def findDuplicate(nums):
 
 ## Index-as-pointer trick (array → linked list)
 
-- For an array of values in `[1..n]` (or `[0..n]`) over `n+1` slots, treat **index = node, value = the "next" pointer**: `i → nums[i]`.
-- By pigeonhole there **must be a cycle**, and the **cycle entrance = the duplicate value**.
+- For an array of values in `[1..n]` over `n+1` slots, treat **index = node, value = the "next" pointer**: `i → nums[i]`.
+- By pigeonhole there **must be a cycle**, and the **cycle entrance = the duplicate value** (two indices point to it).
+- Values must start at 1 so that nothing points back to index 0; the walk then always enters the cycle from outside. If 0 is allowed it can fail: `[0, 1, 1]` gets stuck at index 0 and never finds the duplicate 1.
 - This is what lets you run Floyd's cycle detection on a plain array with O(1) space (→ 287).
 
 ## Edge cases to always check
@@ -97,10 +99,5 @@ def findDuplicate(nums):
 
 ## Problem notes
 
-- [[143 — Reorder List]] — find middle → reverse second half → merge
-- [[287 — Find the Duplicate Number]] — index-as-pointer + Floyd's cycle detection
-
-## Related pages
-
-- [[Dynamic Programming]]
-- [[Technical Interview Checklist]]
+- 143, Reorder List — find middle → reverse second half → merge
+- 287, Find the Duplicate Number — index-as-pointer + Floyd's cycle detection

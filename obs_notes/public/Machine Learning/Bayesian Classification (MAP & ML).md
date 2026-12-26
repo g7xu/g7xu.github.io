@@ -1,6 +1,6 @@
 **Summary**: A **generative** classifier. We want the posterior $P(\text{class}\mid\text{data})$, but what we can measure from labeled data is the likelihood $P(\text{data}\mid\text{class})$ — a histogram. Bayes' rule converts one to the other; we decide with **MAP** (using a prior) or **ML** (assuming a uniform prior).
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
@@ -24,10 +24,19 @@ $$P(\text{skin}\mid R) = \frac{\overbrace{P(R\mid\text{skin})}^{\text{likelihood
 - **Normalization** $P(R) = P(R\mid\text{skin})P(\text{skin}) + P(R\mid\lnot\text{skin})P(\lnot\text{skin})$ — the **same** for both classes, so for classification we can **ignore it and just compare numerators**.
 
 ## Two decision rules
-- **MAP — maximum a posteriori.** If we **know the prior**, multiply likelihood × prior to get the (unnormalized) posterior for each class, then pick the larger. Decide skin where $P(\text{skin}\mid R) > P(\lnot\text{skin}\mid R)$ — e.g. the color band $R_1 < R \le R_2$ where the skin posterior curve sits above the not-skin one.
+- **MAP — maximum a posteriori.** If we **know the prior**, multiply likelihood × prior to get the (unnormalized) posterior for each class, then pick the larger. Decide skin where $P(\text{skin}\mid R) > P(\lnot\text{skin}\mid R)$.
 - **ML — maximum likelihood.** If we **don't know the prior**, the best assumption is a **uniform prior** (0.5 / 0.5 for two classes; $1/n$ for *n* classes). Then the prior is identical for both classes, so comparing posteriors **reduces to comparing likelihoods** directly.
 
-This is the precise meaning of the "what are you maximizing?" distinction from [[Discriminative vs Generative Methods]]: **generative training maximizes likelihood** — ML here literally compares/maximizes likelihoods, and MAP maximizes the (unnormalized) posterior.
+**Example: the prior can flip the decision.** Suppose a reddish color has $P(R\mid\text{skin}) = 0.30$ and $P(R\mid\lnot\text{skin}) = 0.10$, and only 10% of pixels are skin.
+
+| Rule | Skin | Not skin | Decision |
+|---|---|---|---|
+| **ML** | $0.30$ | $0.10$ | skin |
+| **MAP** | $0.30 \times 0.1 = 0.03$ | $0.10 \times 0.9 = 0.09$ | not skin |
+
+The color is three times more typical of skin, but skin is nine times rarer, so the prior wins. The normalized posterior is $P(\text{skin}\mid R) = 0.03 / 0.12 = 25\%$.
+
+> **Two uses of "maximum likelihood".** Here it is a **decision rule**: the parameters are known, and we pick the *class* with the larger likelihood. In model training it is an **estimation method**: pick the *parameters* that make the training data most likely. Discriminative models are also trained that way, using the conditional likelihood $P(\text{class}\mid\text{data})$.
 
 ## Why it connects back
 - **Generative recipe:** model the data (estimate $P(R\mid\text{class})$), then use Bayes to classify — exactly "generative models the likelihood and prior."

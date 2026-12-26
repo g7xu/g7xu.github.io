@@ -2,7 +2,7 @@
 
 **Sources**: CSE 152A (SP26, Manmohan Chandraker) — Photometry & Geometry of Image Formation.
 
-**Last updated**: 2026-06-11
+**Last updated**: 2026-12-25
 
 ---
 
@@ -32,14 +32,13 @@ The same scene looks completely different depending on lighting — e.g. Monet's
 - Real apertures have **finite size** → rays from one point hit slightly different spots → **circle of confusion** (blur)
 - **Smaller aperture** → sharper, BUT less light gets through and **diffraction** kicks in at very small sizes → there is a **sweet spot**
 
+For a distant scene, the sharpest pinhole diameter is about $1.9\sqrt{f\lambda}$ (Rayleigh), where $f$ is the hole-to-film distance and $\lambda$ the wavelength. With $f = 100$ mm and $\lambda = 550$ nm:
+
 | Aperture | Result |
 |---|---|
-| 2mm | Very blurry |
-| 1mm | Blurry |
-| 0.6mm | Clearer |
-| 0.35mm | Sharp |
-| 0.15mm | Sharp |
-| 0.07mm | Blurry again (diffraction) |
+| well above 0.45 mm | Blurry (rays from one point spread out) |
+| about 0.45 mm | Sharpest |
+| well below 0.45 mm | Blurry again (diffraction) |
 
 ### Adding a lens
 - A lens **bends all rays from one point back together** onto one spot → allows a **large aperture** (lots of light) AND a sharp image
@@ -58,9 +57,9 @@ The same scene looks completely different depending on lighting — e.g. Monet's
 
 ### What the pixel measures: irradiance
 A pixel measures the **irradiance at the sensor**. The units ladder:
-- **Radiant energy** — total # of photons that hit. Unit: **Joules (J)**
-- **Radiant flux** — photons per second. Unit: **J/s = Watts (W)**
-- **Irradiance** — photons per second *per unit area*. Unit: **W/m²** ← the pixel's quantity
+- **Radiant energy** — total energy of the light that hits. Unit: **Joules (J)**
+- **Radiant flux** — energy per second. Unit: **J/s = Watts (W)**
+- **Irradiance** — energy per second *per unit area*. Unit: **W/m²** ← the pixel's quantity
 - **Radiance** — energy per second, per unit area, per **solid angle** (a direction). Unit: **W/(m²·sr)**
 
 The BRDF is the ratio of **outgoing differential radiance** to **incoming differential irradiance** → its unit is **1/sr**.
@@ -75,9 +74,9 @@ A pixel's brightness depends on **5 factors** — which is why a single pixel is
 5. **Camera parameters** — exposure, aperture, sensor sensitivity
 
 ### Intensity & surface orientation (foreshortening)
-$$I(x) \propto (S \cdot N(x))$$
-- **S** = light direction, **N(x)** = surface normal
-- The dot product is between 0 and 1: 0° → cos 0 = 1 (max brightness); 45° → 0.7; 90° → 0 (no light)
+$$I(x) \propto \max(0,\ S \cdot N(x))$$
+- **S** = light direction, **N(x)** = surface normal (both unit vectors)
+- The dot product is the cosine of the angle between them: 0° → cos 0 = 1 (max brightness); 45° → 0.7; 90° → 0 (no light). Past 90° the surface faces away and the cosine is negative, so it is clamped to 0
 - Intuition: sunlight directly overhead (equator) is hot & bright; at a low angle (poles) the same light spreads over more area → cold & dim
 
 ## Reflection Models
@@ -95,16 +94,16 @@ $$I(x) \propto (S \cdot N(x))$$
 ### The full image-formation equation (BRDF)
 $$L_o(\omega_o) = \int_\Omega L_i(\omega_i)\, f(\omega_o, \omega_i)\, (\omega_i \cdot n)\, d\omega_i$$
 
-As a **chain of percentages**:
+Light from **every** incoming direction $\omega_i$ contributes; the integral adds them up. Inside it:
 
 | Term | Meaning |
 |---|---|
-| $L_i(\omega_i)$ | How much light is coming in |
-| $(\omega_i \cdot n)$ | What % of that light lands on the surface (geometry) |
-| $f(\omega_o, \omega_i)$ | What % of landed light reflects toward the camera (material) |
-| $L_o(\omega_o)$ | Final pixel brightness |
+| $L_i(\omega_i)$ | Radiance arriving from direction $\omega_i$ |
+| $(\omega_i \cdot n)$ | Foreshortening, 0 to 1: how much of it lands per unit area (geometry) |
+| $f(\omega_o, \omega_i)$ | BRDF: how strongly landed light is sent toward the camera (material) |
+| $L_o(\omega_o)$ | Radiance leaving toward the camera, which sets pixel brightness |
 
-Each term is an independent fraction applied in sequence, so they multiply. And $\text{BRDF} = \text{Diffuse} + \text{Specular}$.
+The BRDF is a **density per solid angle** (1/sr), not a percentage, so it can exceed 1: a shiny surface packs its reflected light into a few directions. A common model is $\text{BRDF} \approx \text{Diffuse} + \text{Specular}$.
 
 ### Other lighting effects (beyond the BRDF)
 - **Refraction** — light bends passing *through* a surface (glass, water); the BRDF only models light bouncing *off* surfaces
@@ -127,7 +126,9 @@ Each term is an independent fraction applied in sequence, so they multiply. And 
 | Dogs | 2 | Limited |
 | Humans | 3 | Normal |
 | Fish/Birds | 4 | Beyond human |
-| Mantis shrimp | 12 | Extraordinary |
+| Mantis shrimp | 12 | Worse than ours at telling similar colors apart |
+
+More cone types does not automatically mean finer color vision: humans compare signals *between* cones, while the mantis shrimp appears to read its channels more or less separately.
 
 ### Surface color
 - A surface's color = which wavelengths it **reflects** vs. **absorbs** (red tomato reflects red, absorbs the rest)

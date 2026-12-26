@@ -1,6 +1,6 @@
 **Summary**: Two paradigms for learning-based recognition. **Discriminative** methods model the posterior (decision boundaries); **generative** methods model the likelihood and prior (the full data distribution). This page also covers the statistical (Bayes) viewpoint and the three pillars of any recognition method: representation, learning, inference.
 
-**Last updated**: 2026-05-29
+**Last updated**: 2026-12-25
 
 ---
 
@@ -22,7 +22,7 @@ The two paradigms take opposite sides of this equation.
 ## Discriminative methods
 Model the **posterior** $p(\text{class}\mid\text{image})$ **directly**. They don't care what a zebra "looks like" — only that *zebra* and *not-zebra* are well separated. The output is a **decision boundary**: given a feature representation of the image, which side does it fall on?
 
-- Example: **SAM (Segment Anything)** — type "people" and it returns a boundary between *people* and *not-people* pixels.
+- Example: **SAM 3 (Segment Anything 3)** — type "people" and it returns a boundary between *people* and *not-people* pixels.
 - Historically the dominant, most powerful approach for recognition.
 
 ## Generative methods
@@ -31,12 +31,12 @@ Model the **likelihood** $p(\text{image}\mid\text{class})$ (and the prior) — e
 - Example: **generative AI** — image/video generation (e.g. Sora) is generative modeling done well.
 
 ## Discriminative vs. generative: the trade-off
-The lecture's intuition: **"I can recognize a cat but I can't draw one."**
+The intuition: **"I can recognize a cat but I can't draw one."**
 
 - **Recognizing = discriminative.** To tell cats from dogs you only need an abstract notion that they *differ*. The posterior is a "slice" of the joint — enough to classify, and easier to learn.
 - **Drawing = generative.** To draw a cat you must know its *whole appearance distribution*. The joint is strictly more expressive than the posterior, so generative modeling asks a much harder question.
 
-But generative is more **powerful**: modeling the full distribution gives you distances between concepts, interpretability, "give me another zebra slightly different from this one," and generation. A discriminative model only knows *boundaries* — it can't say whether two zebras are similar, nor generate a new one.
+But generative is more **powerful**: modeling the full distribution gives you distances between concepts, interpretability, "give me another zebra slightly different from this one," and generation. A discriminative model is trained only on *boundaries*: it has no model of what images are likely, so it can't generate a new zebra or flag an image that looks like nothing it has seen.
 
 ## Three pillars of a recognition method
 Any learning-based method (discriminative or generative) must address three issues:
@@ -44,7 +44,8 @@ Any learning-based method (discriminative or generative) must address three issu
 1. **Representation** — how to represent a category. The key property is **expressivity**, whose counterpart is **invariance**: a good representation is robust to imaging variations (viewpoint, illumination, occlusion, scale, deformation, clutter) and to intra-/inter-class variation (see [[Recognition & Vision Tasks]]).
 2. **Learning** — how to form the classifier from training data (input–output pairs: images → labels). This is where the **training objective** differs by paradigm
 	- **Generative → maximize likelihood.** Tune the model so the training images get high probability under their class (maximum-likelihood estimation). You fit the **data distribution** itself.
-	- **Discriminative → maximize performance on the train/validation sets.** Tune the decision boundary to classify correctly, measured on the training set and checked on validation to avoid overfitting. You fit the **boundary**, not the data.
+	- **Discriminative → maximize the probability of the correct label.** Tune the model so $p(\text{class}\mid\text{image})$ is high for the true class of each training image (conditional likelihood, i.e. cross-entropy loss). You fit the **boundary**, not the data.
+	- Either way, only the **training** set is optimized. The validation set is for choosing settings and catching overfitting.
 3. **Inference** — how the learned model is applied to *new* images at test time, and how efficiently. E.g. face detection must scan boxes at all locations and scales, so scanning speed sets the detection efficiency.
 
 ## Levels of supervision
@@ -58,5 +59,5 @@ Supervised learning needs labels, and richer supervision unlocks richer tasks (a
 ## Related pages
 - [[Recognition & Vision Tasks]]
 - [[Image Retrieval (Bag of Words)]]
-- [[ML Overview]]
+- [[ML overview]]
 - [[RANSAC]]

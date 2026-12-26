@@ -1,593 +1,286 @@
-**Summary**: React fundamentals — components (class & functional), props/state, hooks, the virtual DOM, routing, and state management (Context, Redux).
+**Summary**: React fundamentals — function components, props and state, hooks, the virtual DOM, routing, and state management (Context, Redux Toolkit).
 
-**Last updated**: 2026-04-06
+**Last updated**: 2026-12-25
 
 ---
+
+React is a JavaScript **library** for building user interfaces out of components.
 
 # Why React?
 
-In a **Single-Page Application (SPA)** — a web application that runs on a single HTML page — a **Component-Based Architecture** is essential for organizing different sections and layouts efficiently.
+- **Declarative**: you describe what the UI looks like for a given state, and React works out the DOM changes. `UI = f(state)`
+- **Component-based**: each part of the page is a function that can be reused and tested on its own
+- Common use: a **Single-Page Application (SPA)**, one HTML page whose content is swapped by JavaScript
 
-React enables this by providing a **declarative, reusable, and scalable** component model that simplifies UI development.
+# App Setup
 
----
-
-# How React Works
-
-## Node.js and npm
-
-- **Node.js** → JavaScript runtime outside the browser  
-- **npm** → Node package manager for dependencies and scripts  
-
-> [!info] **npm Commands**  
-> - `npm init` — initialize a new Node.js project  
-> - `npm i` — install dependencies  
-> - `npm i <package>` — install a specific package  
-> - `npm run <script>` — run a script from package.json  
-
----
-
-## App Setup
-
-1. **Create React App (CRA)**  
-   `npx create-react-app <appName>`  
-   Slower because it includes full bundling and tooling.
-
-2. **Vite**  
-   `npm create vite@latest <appName>`  
-   Faster — uses a modern build tool with optimized dev server.
-
-### Key Files
-
-| **File**        | **Purpose**                                |
-|-----------------|---------------------------------------------|
-| index.html      | Single HTML page of the SPA                 |
-| package.json    | Project metadata, dependencies, and scripts |
-| vite.config.js  | Vite build configuration                    |
-| /src            | Main source folder for React code           |
-| main.jsx        | Entry point, connects React to HTML         |
-| App.jsx         | Root React component                        |
-| App.css         | CSS specific to App.jsx                     |
-| index.css       | Global CSS for the entire app               |
-
-```
-index.html  
-   ↓  
-main.jsx → connects React to the HTML page  
-   ↓  
-<App.jsx> → root component rendered inside #root  
-   ↓  
-App.css → component-specific styles  
-index.css → global styles
+```bash
+npm create vite@latest my-app -- --template react
+cd my-app && npm install && npm run dev
 ```
 
----
+- **Vite** is a build tool: a fast dev server plus a production bundler. Good for learning and for SPAs
+- For a full production app, the React team suggests a framework such as **Next.js** or **React Router**, which adds routing, data loading and server rendering
+- **Create React App** is deprecated for new projects (February 2025)
 
-## Syntax Overview
-
-- **JSX (JavaScript XML)**  
-  - One root-level element per component  
-  - `<> </>` fragments for grouping  
-  - `{}` for dynamic expressions  
-  - camelCase attributes → `className`, `onClick`, `onChange`
-- **Build tools:**  
-  - CRA: Babel + Webpack  
-  - Vite: ESBuild + Rollup  
-
----
-
-## Built-In Optimization
-
-React uses a **Virtual DOM** and **Reconciliation**.
-
-### Steps
-
-1. React generates a **new Virtual DOM** after state/props update  
-2. It compares it with the **previous Virtual DOM**  
-3. Updates only the **necessary changes** in the real DOM  
-
-### Optimization Tips
-
-- React compares list children in order  
-- Inserting at the beginning is expensive  
-- Use **unique key props** for lists  
-- Avoid using array index as a key  
-
----
-
-# React Components — Class Components
-
-> [!info] **Features**  
-> - Must include a `render()` method  
-> - Can maintain **state**  
-> - Can receive **props**  
-
-## Example
-
-```jsx
-class MyComponent extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { count: 0 };
-  }
-
-  render() {
-    return <h1>Hello, {this.props.name}</h1>;
-  }
-}
+```
+index.html          the single HTML page, contains <div id="root">
+   ↓
+src/main.jsx        connects React to #root
+   ↓
+src/App.jsx         root component
 ```
 
----
+# Components, JSX and Props
 
-## Props
-
-Props are data passed from a parent to a child component.
-
-- Immutable  
-- Changing props triggers re-renders  
-- Access via `this.props.propName`  
-- In constructors:  
-  - Accept `props` as argument  
-  - Call `super(props)`  
-
-### Passing Functions
-
-When dealing with `this`, the binding context matters.
-
-| **Method**             | **Example**                                       | **Notes**                |
-|------------------------|---------------------------------------------------|---------------------------|
-| Constructor binding    | `this.handleClick = this.handleClick.bind(this)`  | Best performance          |
-| Arrow class property   | `handleClick = () => {...}`                       | Easiest to write          |
-| Inline arrow           | `onClick={() => this.handleClick()}`              | OK for small use cases    |
-
----
-
-## State
-
-- Private to the component  
-- Updates trigger re-render  
-- Never mutate directly  
-
-### Syntax
-
-```jsx
-this.state = { value: 0 };
-this.setState({ value: 1 });
-this.setState(prev => ({ value: prev.value + 1 }));
-```
-
----
-
-## Lifecycle Methods
-
-React class components follow this flow:
-
-`constructor()` → `render()` → `componentDidMount()` →  
-`componentDidUpdate()` → `componentWillUnmount()`
-
-### Mounting
-
-- `constructor()` → initialize state, bind methods  
-- `render()` → return JSX  
-- `componentDidMount()` → run side effects  
-
-### Updating
-
-- `shouldComponentUpdate()` → control re-render  
-- `render()`  
-- `componentDidUpdate()`  
-
-### Unmounting
-
-- `componentWillUnmount()` → cleanup  
-
----
-
-# React Components — Functional Components
-
-Functional components are simple JavaScript functions that:
-> [!info] **Features**  
-> - Start with a **capitalized name**
-> - Return JSX
-> - Are **simpler** than class components
-> - Use **Hooks** for state & side effects
-
-Example code:
 ```jsx
 function Greeting({ name }) {
   return <h1>Hello, {name}!</h1>;
 }
+
+<Greeting name="Ada" />
 ```
 
----
+- A component is a function with a **capitalized name** that returns JSX
+- **JSX** is HTML-like syntax inside JavaScript
+  - one root element per component; `<> </>` groups without adding a DOM node
+  - `{}` holds any JavaScript expression
+  - attributes are camelCase: `className`, `onClick`
+- **Props** are data passed from parent to child. They are read-only for the child; to change something, the child calls a function the parent passed down
 
-## Hooks Overview
+# How Rendering Works
 
-Hooks enable: **State**, **Side effects**, **Context**, **Reusable logic** (custom hooks)
+A component re-renders when **its own state changes**, **its parent re-renders**, or **a context it reads changes**. A parent's re-render reaches its children even if their props are the same.
 
----
+1. React calls the component to get a new description of the UI (the **virtual DOM**)
+2. It compares that with the previous one (**reconciliation**)
+3. It applies only the differences to the real DOM
+
+So a re-render is not a DOM update: if the output is the same, the DOM is left alone.
+
+**Keys in lists**: a `key` tells React which item is which between renders. Without stable keys it matches children by position, so inserting at the top makes every row look changed. Use an id from the data; an array index has the same problem as no key when items are inserted, removed or reordered.
+
+# Hooks
+
+Functions starting with `use` that give a component state and other React features. Call them only at the top level of a component or another hook, never inside a condition or loop: React matches hooks to their stored values by call order.
+
 ## useState()
 
 ```jsx
-const [state, setState] = useState(initialValue);
+const [count, setCount] = useState(0);      // 0 is used on the first render only
+
+setCount(prev => prev + 1);                  // updater: safe when the new value depends on the old
+setUser(prev => ({ ...prev, name: "Ada" })); // copy, never mutate
 ```
 
-- Runs only on first render  
-- Can have multiple state variables  
+- Setting state schedules a new render; `count` keeps its old value in the current one
+- React skips the update if the new value is identical (`Object.is`). That is why mutating an object in place does not work: it is still the same object
 
-### Updating State
-
-```jsx
-setState(prev => prev + 1);
-setUser(prev => ({ ...prev, name: "Jason" }));
-```
-
----
 ## useEffect()
 
-Manages side effects: fetching, subscriptions, logging.
-
-| **Dependency** | **Behavior**                |
-|----------------|-----------------------------|
-| none           | Runs after **every** render |
-| `[]`           | Runs **once** on mount      |
-| `[value]`      | Runs when **value** changes |
-
- **Cleanup**: Executed before re-running the effect:
-1. Check for cleanup  
-2. Run cleanup  
-3. Run new effect  
----
-
-## useReducer()
-...
+Synchronizes a component with something **outside React**: a subscription, a timer, a browser API.
 
 ```jsx
-const [state, dispatch] = useReducer(reducer, initialState);
+useEffect(() => {
+  const id = setInterval(() => setSeconds(s => s + 1), 1000);
+  return () => clearInterval(id);            // cleanup
+}, []);
 ```
 
-### Reducer
+| Dependency array | Effect runs after |
+|---|---|
+| none | every render |
+| `[]` | the first render |
+| `[value]` | the first render and any render where `value` changed |
+
+- **Cleanup** runs before the next run of the effect and when the component unmounts
+- In development, Strict Mode runs setup → cleanup → setup once extra, to expose a missing cleanup
+- If a value can be computed from props or state, compute it during render; no effect needed
+- For fetching, prefer the framework's loader or a library such as TanStack Query: they handle caching and out-of-order responses
+
+## useReducer()
+
+Moves update logic out of the component. Useful when several actions change the same state.
 
 ```jsx
 function reducer(state, action) {
-  return newState;
+  switch (action.type) {
+    case "add_todo":
+      return [...state, action.payload];
+    default:
+      return state;
+  }
 }
+
+const [todos, dispatch] = useReducer(reducer, []);
+dispatch({ type: "add_todo", payload: "Buy milk" });
 ```
 
-Rules:
-
-- Pure  
-- No mutation  
-- Must return a new object/array  
-
-### Actions
-
-```jsx
-{ type: "increment" }
-{ type: "add_todo", payload: "Buy milk" }
-```
-
----
+A reducer is **pure**: no mutation, no side effects, returns the next state.
 
 ## useRef()
 
-- Stores mutable values  
-- Stores DOM elements  
-- Persists across renders  
+Holds a value that persists across renders but does **not** trigger one when it changes. Mostly used to reach a DOM element.
 
 ```jsx
-const countRef = useRef(0);
-countRef.current++;
+const inputRef = useRef(null);
+<input ref={inputRef} />
+inputRef.current.focus();   // in an event handler or effect, not during render
 ```
 
----
+## Custom hooks
 
-# React Optimization
+A function that calls other hooks, to share logic between components. Each caller gets its own state.
 
-## useMemo()
+# Optimization
 
-```jsx
-const sortedList = useMemo(() => sort(list), [list]);
-```
-
-## useCallback()
-
-```jsx
-const handleClick = useCallback(() => setCount(c => c + 1), []);
-```
-
-## React.memo()
+- `useMemo(() => sort(list), [list])` — cache a computed value
+- `useCallback(fn, [])` — cache a function, so its identity stays the same between renders
+- `memo(Component)` — skip re-rendering when the props are unchanged. Needs the two above if props are objects or functions, since a new object is never identical to the old one
+- **React Compiler** adds this memoization automatically; with it, write these by hand only where you need precise control
+- **Lazy loading**: download a component's code only when it is first shown
 
 ```jsx
-const Child = React.memo(function Child({ value }) {
-  return <div>{value}</div>;
-});
-```
+const About = lazy(() => import('./About'));
 
----
-
-## Lazy Loading
-
-```jsx
-const About = React.lazy(() => import('./About'));
-```
-
-```jsx
 <Suspense fallback={<p>Loading...</p>}>
   <About />
 </Suspense>
 ```
 
----
-
 # Controlled vs. Uncontrolled Inputs
 
-## Uncontrolled
+| | Controlled | Uncontrolled |
+|---|---|---|
+| Value lives in | React state | the DOM |
+| Code | `<input value={email} onChange={e => setEmail(e.target.value)} />` | `<input ref={inputRef} />` |
+| Good for | live validation, dependent fields | simple forms read once on submit |
 
-- DOM controls the value  
-- Use refs  
- 
-```jsx
-<input ref={inputRef} />
-```
+# React Router
 
-## Controlled
-
-- React state controls the value  
-- Rerenders on every change  
+Maps URLs to components without a full page reload.
 
 ```jsx
-<input value={email} onChange={e => setEmail(e.target.value)} />
-```
+import { BrowserRouter, Routes, Route } from 'react-router';
 
-# React Router DOM
-enabling navigation between views and handling client-side routing
-`<BrowserRouter>`: Route capabilities using browser's built-in history
-`<Routes>`: Wraps a group of individual routes
-`<Route>`: route paths and their associated components
-Example
-```jsx
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
 const App = () => (
-
-<BrowserRouter>
-	<Routes>
-		<Route path="/" element={<Home />} />
-		<Route path="/dashboard" element={<Dashboard />} />
-		<Route path="profile" element={<Profile />} />
-		<Route path="about" element={<About />} />
-	</Routes>
-</BrowserRouter>
+  <BrowserRouter>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/users/:id" element={<User />} />
+    </Routes>
+  </BrowserRouter>
 );
-``` 
-
-`<Link to="..." />`: routing page without refreshing 
-`<NavLink to-"..." />`: showing the active state of the routes
-`<Outlet />`: Placeholder for rendering child route components in nested routes
-`useNavigate()`: Return a navigate() function to programmatically navigate
-`useParams()`: Returns an object with dynamic params from the current URL
-useLocation(): Returns the current location object containing
-
-# Axios
-A promise-based HTTP client for both browser and Node.js environments with:
-- Automatic JSON conversion
-- Intercept & Modify Request/Response
-- Cancel Pending Requests
-- CSRF Protection Support
-Axios Interceptor: Function that allow you to modify or act upon ongoing requests and incoming responses
-
-# Problems of Props Drilling
-- Passing props through multiple nested components to reach a deeply nested child
-- Intermediate components: Only forward props; they don't need to use them
-
-## Context API
-allowing us to pass data throughout the application
-Role based API
-- Provider: supplies the global data to all child
-- Consumer: reads and uses the global data provided
-- Context: the object that bridges the provider and consumer
-
-# Context API in 3 Steps
-
-## 1. Create a Context
-
-```jsx
-// UserContext.js
-import React from 'react';
-const UserContext = React.createContext();
-export default UserContext;
 ```
 
-## 2. Provide Value to Child Components
+- `<Link to="...">` — navigate without refreshing; `<NavLink>` also knows when it is active
+- `<Outlet />` — where a parent route renders its child route
+- `useParams()` — values from the URL, here `id`
+- `useNavigate()` — navigate from code; `useLocation()` — the current location
+
+# Sharing State
+
+**Prop drilling**: passing props through components that do not use them, only to reach a deep child. Try in this order:
+
+1. Keep state in the closest common parent
+2. **Context** for values many components read and that change rarely: theme, current user
+3. A store such as **Redux** for state that is large, changes often, and is updated from many places
+
+## Context
 
 ```jsx
-// App.jsx
-import React, { useState } from 'react';
-import UserContext from "./UserContext";
+import { createContext, useContext, useState } from 'react';
 
-const App = () => {
-  const [user, setUser] = useState({ name: "Jane", email: "jane@dri", age: 20 });
+const UserContext = createContext(null);
 
-  const increaseAge = () => {
-    setUser((prevUser) => ({ ...prevUser, age: prevUser.age + 1 }));
-  };
+function App() {
+  const [user, setUser] = useState({ name: "Jane", age: 20 });
+  const increaseAge = () => setUser(prev => ({ ...prev, age: prev.age + 1 }));
 
   return (
-    <UserContext.Provider value={{ ...user, increaseAge }}>
-      <ChildComponent />
-    </UserContext.Provider>
+    <UserContext value={{ user, increaseAge }}>
+      <Profile />
+    </UserContext>
   );
-};
-```
+}
 
-## 3. Consume Context Values
-
-```jsx
-// ChildComponent.jsx
-import UserContext from "./UserContext";
-import { useContext } from "react";
-
-export default function ChildComponent() {
-  const context = useContext(UserContext);
-  return <>
-    <p>User: {context.name} with {context.email} at age {context.age}</p>
-    <button onClick={context.increaseAge}>Increase Age</button>
-  </>;
-};
-```
-
----
-
-**Flow:** `createContext()` → wrap tree with `Provider` + pass `value` → any child calls `useContext()` to read it.
-
-## Redux
-JS library for managing global state and logic
-- Centralizes state in a predictable and structured manner using reducer
-- Compatible with any frontend library/framework
-
-### Principle
-- Single Source of Truth (the entire application's state is stored in a single object within one store)
-- State is Read-only: the only way to change the state is by dispatching actions
-- State Updates with Pure Functions
-	- Reducers are pure functions that specify how the state changes in response to actions
-
-Store: Centralized storage for application state
-Action: Describes what you want to do with type and payload field
-Action Creator: A function to create actions
-Reducer: Updates state based on actions (executioner)
-Selector: Function to access specific data from state from components
-
-- Component dispatches an action to the store
-- Store sends the action and current state to the reducer
-- Reducer updates the state and returns it to the store
-- Store provides the updated state to the components, triggering a re-render
-
-Redux DevTools: `npm i redux-devtools-extension` view redux details
-
-> **Cross-domain echo:** the Python agent framework **LangGraph** borrows this exact reducer idea for merging graph-state updates, and its checkpoint **time travel** mirrors Redux DevTools.
-
-## Defining Actions in Redux
-Action Type: string represent the action
-- standard way of naming it: `<reducerName>/<function name>`
-Action Creator: A function that returns the representing the action.
-
-We will send the action creator to store.dispatch -- why? 
-- avoid repetition
-- Hide complexity
-- easy testing
-
-## Setting Up Reducer in Redux
-- A pure function that manages state updates based on dispatched actions
-	- set initial state
-	- Ensure immutability
-		- Avoid directly mutating the state
-		- Always return a new state object
-	- Handle Actions
-		- Use condition check to determine how to generate state
-		- return unchanged state 
-
-- CombineReduer()
-	- all dispatch call will trigger all the reducer
-
-# Accessing State in Redux & React-Redux
-
-## Store Methods (Raw Redux)
-
-Redux provides two key methods on the store:
-
-- **`store.getState()`** — reads the current state as a one-time snapshot. Use chaining to access nested data: `store.getState().account.balance`.
-- **`store.subscribe(callback)`** — registers a callback that fires every time state changes. Returns an `unsubscribe` function to cancel the listener.
-
-## Manual Pattern (Without React-Redux)
-
-```js
-function Sample() {
-  const [balance, setBalance] = useState(store.getState().account.balance);
-
-  useEffect(() => {
-    const unsubscribe = store.subscribe(() => {
-      setBalance(store.getState().account.balance);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  return <div>Balance: {balance}</div>;
+function Profile() {
+  const { user, increaseAge } = useContext(UserContext);
+  return <button onClick={increaseAge}>{user.name} is {user.age}</button>;
 }
 ```
 
-**How it works:**
+- Before React 19 the provider is written `<UserContext.Provider value={...}>`
+- Every component that reads a context re-renders when its value changes
 
-1. `useState` initializes `balance` with the current store value (one-time read).
-2. `useEffect` with `[]` runs once on mount — subscribes to the store so that every future state change updates `balance` via `setBalance`.
-3. The cleanup function (`return () => unsubscribe()`) runs on unmount — tells Redux to stop notifying this component, preventing memory leaks.
+## Redux
 
-**Key distinction:** `useEffect` runs once to _install_ the listener. The subscribe callback is what fires on every Redux update. `unsubscribe` only fires once at the end to disconnect.
+Keeps global state in one **store**, outside the component tree.
 
-## React-Redux: The Modern Approach
+- **Single source of truth**: one store holds the state
+- **State is read-only**: the only way to change it is to dispatch an action, `{ type, payload }`
+- **Changes are pure functions**: a reducer takes the current state and an action and returns the next state
 
-The `react-redux` library eliminates all manual subscribe/unsubscribe boilerplate with three tools:
+`component dispatches action → reducer computes next state → store updates → subscribed components re-render`
 
-### 1. `<Provider>` — makes the store available app-wide
+Because every change is a recorded action, Redux DevTools can list them and step back through time.
 
-```jsx
-<Provider store={store}>
-  <App />
-</Provider>
-```
+> **Cross-domain echo:** the Python agent framework **LangGraph** borrows this exact reducer idea for merging graph-state updates, and its checkpoint **time travel** mirrors Redux DevTools.
 
-Wrap once at the root. Every component inside can access the store without importing it directly.
-
-### 2. `useSelector` — read state (replaces getState + subscribe + cleanup)
-
-```js
-const balance = useSelector(state => state.account.balance);
-```
-
-One line replaces `useState` + `useEffect` + `subscribe` + `unsubscribe`. It automatically subscribes on mount, unsubscribes on unmount, and only triggers a re-render when the selected value actually changes.
-
-### 3. `useDispatch` — dispatch actions
-
-```js
-const dispatch = useDispatch();
-dispatch(addAccountDeposit(100));
-```
-
-Replaces direct `store.dispatch()` calls, keeping components decoupled from the store.
-
-### Full Example
+**Redux Toolkit** is the standard way to write Redux. `createSlice` generates the action creators, and lets a reducer look like it mutates: the Immer library turns the change into a new object.
 
 ```jsx
-import { useSelector, useDispatch } from 'react-redux';
+import { configureStore, createSlice } from '@reduxjs/toolkit';
+import { Provider, useDispatch, useSelector } from 'react-redux';
+
+const accountSlice = createSlice({
+  name: 'account',
+  initialState: { balance: 0 },
+  reducers: {
+    deposited(state, action) {
+      state.balance += action.payload;
+    },
+  },
+});
+const { deposited } = accountSlice.actions;
+
+const store = configureStore({ reducer: { account: accountSlice.reducer } });
 
 function BankAccount() {
   const balance = useSelector(state => state.account.balance);
   const dispatch = useDispatch();
+  return <button onClick={() => dispatch(deposited(100))}>Balance: {balance}</button>;
+}
 
-  return (
-    <>
-      <p>Balance: ${balance}</p>
-      <button onClick={() => dispatch(addAccountDeposit(100))}>+100</button>
-    </>
-  );
+const App = () => (
+  <Provider store={store}>
+    <BankAccount />
+  </Provider>
+);
+```
+
+- `useSelector` subscribes the component to the store and re-renders it only when the selected value changes
+- So select the smallest value you need; returning a new object each time defeats the check
+
+# Legacy: Class Components
+
+Still supported, not recommended for new code. Worth recognizing in older codebases, and an error boundary still has to be a class.
+
+```jsx
+class Counter extends React.Component {
+  state = { count: 0 };
+  increment = () => this.setState(prev => ({ count: prev.count + 1 }));
+
+  render() {
+    return <button onClick={this.increment}>{this.props.label}: {this.state.count}</button>;
+  }
 }
 ```
 
-No `useState`, no `useEffect`, no `subscribe`, no cleanup.
+| Class | Function equivalent |
+|---|---|
+| `this.state`, `this.setState` | `useState` |
+| `componentDidMount`, `componentDidUpdate`, `componentWillUnmount` | `useEffect` and its cleanup |
+| `shouldComponentUpdate` | `memo` |
 
-## Why React-Redux is Better
-
-|Concern|Manual|React-Redux|
-|---|---|---|
-|Read state|`store.getState()`|`useSelector()`|
-|Listen for changes|`subscribe()` in `useEffect`|Automatic|
-|Cleanup|`return () => unsubscribe()`|Automatic|
-|Dispatch|`store.dispatch()`|`useDispatch()`|
-|Smart re-renders|No — re-renders on every state change|Yes — only when selected value changes|
-
-**Bottom line:** `useSelector` does the same work as the manual pattern but handles subscription, cleanup, and render optimization automatically. The manual approach is worth understanding because it's what `useSelector` does under the hood.
-
-general action creator
-`export constant createAction = (type, payload) => ({type, payload});`
-
-## Related pages
-- [[HTML & CSS]]
+`increment` is an arrow function so that `this` stays bound to the component when React calls it as an event handler.

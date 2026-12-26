@@ -1,10 +1,10 @@
 **Summary**: Image retrieval (instance recognition) finds the same specific instance or place in a large image database. The classic approach is **bag of words** (bag of features): extract features, learn a visual vocabulary by clustering, represent each image as a histogram of visual-word frequencies, then compare images by the distance between those histograms.
 
-**Last updated**: 2026-06-09
+**Last updated**: 2026-12-25
 
 ---
 
-Image retrieval — also called **instance recognition** — is the first kind of recognition we study. Unlike *category* recognition, we want the *same specific instance*, so [[Recognition & Vision Tasks|intra-class variation]] doesn't apply here.
+Image retrieval is also called **instance recognition**. Unlike *category* recognition, we want the *same specific instance*, so [[Recognition & Vision Tasks|intra-class variation]] doesn't apply here.
 
 ## Applications
 - **Place recognition** for self-driving / robots: pre-capture a database of images across a city or building; later take one image and find the closest match to localize ("which block / room am I in?").
@@ -24,10 +24,10 @@ Retrieval is fundamentally the [[Feature Matching|feature matching]] we already 
 - For a query image, extract its patches the same way; for each, find the closest match in the index (e.g. lowest SSD / smallest vector distance).
 - The training image with the **most matched patches** is the closest instance.
 
-This works, but doesn't scale ([[#The four-step pipeline (bag of features)|see why]]) and does not generalize — which is what motivates the bag-of-words representation.
+This works, but doesn't scale (every query patch is compared with every stored patch) and does not generalize — which is what motivates the bag-of-words representation.
 
 ## Bag of words: the idea
-Borrowed from text search (Salton & McGill, 1983 — the representation under classic Google document search). A **bag of words** is an *orderless* representation: throw away all structure and keep only **which words appear and how often**.
+Borrowed from text search (Salton & McGill, 1983 — the representation behind classic keyword search). A **bag of words** is an *orderless* representation: throw away all structure and keep only **which words appear and how often**.
 
 - **Text example:** the State-of-the-Union addresses of 2002 vs. 2011. With no other context, word frequencies alone reveal the moment — 2002 emphasizes *security, freedom, terror*; 2011 emphasizes *jobs, business, economy*.
 - **For images:** destroy an image's structure and treat it as a **bag of patches**. Even unordered, the patches (a bit of face, some vegetation, some building) let you infer the image contained a person, a building, flowers — enough to classify.
@@ -66,10 +66,8 @@ Plotting precision vs. recall over the ranked list gives a **PR curve**. A perfe
 
 Caveat: two methods can have the **same AP** but very different PR curves, so AP alone isn't enough to deploy — you also pick an operating point (some apps favor recall, e.g. don't miss pedestrians; others favor precision).
 
-(This pipeline and the [[Bayesian Classification (MAP & ML)|Bayesian skin classifier]] are the basis for Homework 3.)
-
 ## Making it fast at scale
-Comparing a query against every database image (and matching every patch against a flat vocabulary) doesn't scale to web-sized databases. See [[Scaling Image Retrieval]] for the standard speed-ups: the **inverted file index** (query by word instead of scanning every image), **TF-IDF** weighting, and the **vocabulary tree** (O(log N) word lookup) — including a full end-to-end worked example.
+Comparing a query against every database image (and matching every patch against a flat vocabulary) doesn't scale to web-sized databases. See [[Scaling Image Retrieval]] for the standard speed-ups: the **inverted file index** (query by word instead of scanning every image), **TF-IDF** weighting, and the **vocabulary tree** (approximate O(log N) word lookup) — including a full end-to-end worked example.
 
 ## Related pages
 - [[k-means Clustering]]

@@ -1,6 +1,6 @@
 **Summary**: A language is [[Regular language|regular]] if and only if some [[Regular expression|regular expression]] describes it. One direction builds an NFA from the regex piece by piece. The other turns a DFA into a regex by removing states one at a time.
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-25
 
 ---
 
@@ -33,7 +33,7 @@ A **GNFA** (generalized NFA) is an NFA whose arrows are labelled by regexes; fol
 
 **Turn the DFA into a GNFA.** Add a new start with $\varepsilon$ to the old start, and a new accept state with $\varepsilon$ from every old accept state. Merge parallel arrows into one union label.
 
-**Remove a state.** Pick any state that is not the start or the accept state and call it $q_{\text{rip}}$: the state being ripped out in this round. Deleting it would break every path through it, so first repair the arrows. For every pair $q_i \to q_j$, replace the label with
+**Remove a state.** Pick any state that is not the start or the accept state and call it $q_{\text{rip}}$: the state being ripped out in this round. Deleting it would break every path through it, so first repair the arrows. For every pair $q_i \to q_j$ (including $i = j$, a self-loop), replace the label with
 
 $$R_1 R_2^* R_3 \;+\; R_4$$
 

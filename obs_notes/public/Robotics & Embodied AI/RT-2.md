@@ -2,16 +2,16 @@
 
 **Sources**: Brohan et al., *RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control*, arXiv:2307.15818 (Google DeepMind, 2023).
 
-**Last updated**: 2026-05-30
+**Last updated**: 2026-12-25
 
 ---
 
-RT-2 asks: *can a large pretrained [[Discriminative vs Generative Methods|vision-language model]] be turned directly into a robot controller, so the robot benefits from everything the model learned on the web?* The answer is a **Vision-Language-Action (VLA) model** — and RT-2 is the headline example that coined the term.
+RT-2 asks: *can a large pretrained [[Vision-Language Model (VLM)|vision-language model]] be turned directly into a robot controller, so the robot benefits from everything the model learned on the web?* The answer is a **Vision-Language-Action (VLA) model** — and RT-2 is the headline example that coined the term.
 
 ## The core idea: actions as text tokens
 Prior approaches used vision-language models only for the *high-level* part of robotics (parse a command into sub-tasks), leaving low-level control to separate controllers that gain nothing from web knowledge. RT-2 instead trains the VLM to emit the **low-level action itself**.
 
-The key move: **represent a robot action as a string of text tokens**, identical in form to language tokens. So a training example looks like a VQA pair — *"Q: what action should the robot take to [instruction]? A: 1 128 91 241 5 101 127"* — and the same model handles both ordinary vision-language tasks and robot control. At inference the predicted text is **de-tokenized back into an action** and executed → closed-loop control.
+The key move: **represent a robot action as a string of text tokens**, identical in form to language tokens. So a training example looks like a VQA pair — *"Q: what action should the robot take to [instruction]? A: 1 128 91 241 5 101 127"* (the paper's own illustration, which shows 7 of the 8 values listed below) — and the same model handles both ordinary vision-language tasks and robot control. At inference the predicted text is **de-tokenized back into an action** and executed → closed-loop control.
 
 ## Action tokenization (the recipe)
 - **Action space** (from RT-1): 6-DoF end-effector motion — Δposition (x,y,z) and Δrotation (x,y,z) — plus gripper extension and a discrete **terminate** flag.
@@ -54,6 +54,7 @@ Augmenting training with an intermediate natural-language **"Plan"** step before
 RT-2 established the **VLA paradigm**: fold robot control into a pretrained vision-language model by tokenizing actions, and robotics rides the wave of every future VLM advance. It's the reference point the later VLA papers ([[OpenVLA]], [[CogACT]], [[OE-VLA]]) build on, react to, or open-source.
 
 ## Related pages
+- [[Vision-Language Model (VLM)]]
 - [[Transfer Learning]]
 - [[Discriminative vs Generative Methods]]
 - [[Neural Network]]

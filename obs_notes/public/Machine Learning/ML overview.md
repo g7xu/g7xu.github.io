@@ -1,13 +1,10 @@
 **Summary**: Sub-index for the Machine Learning cluster, plus the foundations: what ML is, key terms, the three types (supervised / unsupervised / reinforcement), and the end-to-end ML pipeline.
 
-**Last updated**: 2026-06-21
+**Last updated**: 2026-12-25
 
 ---
 
 ## Pages in this cluster
-
-**Foundations**
-- [[ML Architecture Families]] — broad categories of ML models (linear, tree-based, kernel, neural, etc.)
 
 **Classical models**
 - [[k-means Clustering]] — unsupervised clustering that builds the visual vocabulary
@@ -25,43 +22,39 @@
 - [[Regularization]] — constrain capacity: L2/L1, dropout, data augmentation
 - [[Transfer Learning]] — reuse a pretrained network for a new task; fine-tuning by data budget
 
-**Frontier**
-- [[Beyond CNNs — Modern CV Frontier]] — the frontier beyond CNNs (ViT, VLMs, diffusion, neural rendering); bridges into the robotics cluster
-
 ---
 
 **Source:** [Types of Machine Learning – GeeksforGeeks](https://www.geeksforgeeks.org/machine-learning/types-of-machine-learning/)
 # What is Machine Learning?
-Machine Learning is teaching algorithm and system to learn patterns, make decisions and completing repetitive task for human. The training process usually require a large scale of data in different form.
+Machine learning builds systems that **learn patterns from data** instead of following rules a person wrote by hand. A spam filter, for example, is not given a list of spam words; it is shown labeled emails and works out which patterns separate them.
 # Terms
-- Features: info used by algorithm to make prediction
-- Labels: the ground truth answer
-- Training: teaching model with the answer
-- Inferencing: machine predicting the future
+- **Features**: the inputs the model uses to make a prediction
+- **Labels**: the ground-truth answers
+- **Training**: adjusting the model's parameters to fit the training data
+- **Inference**: using the trained model on new inputs
 # Types of Machine Learning
 ![[types_of_machine_learning_tree_signed.svg|697]]
 ## Supervised Learning
-trained on "Labeled Dataset"
+trained on a labeled dataset: every example comes with the right answer
 - **Classification**: predict categorical outputs
 - **Regression**: predict continuous values
 ## Unsupervised Learning
-deal with unlabeled data, meaning there are no predefined outputs
+works on unlabeled data, meaning there are no predefined outputs
 - **Clustering**: grouping data points into clusters based on their similarity
-- **Dimensionality Reduction Techniques**: feature reduction
-- **Association Rule Learning**: relationships identification
+- **Dimensionality reduction**: describing the data with fewer features while keeping most of the information
+- **Association rule learning**: finding items that often occur together (people who buy X also buy Y)
 ## Reinforcement Learning
-agent that makes a sequence of decisions through trial and error and actively interacting with an environment
+an agent learns by trial and error: it acts in an environment, receives rewards, and adjusts its decisions to collect more reward over time
 # The ML Pipeline
 1. Defining the scope of the problem
 2. Data Collection
 3. Data Processing (raw data -> clean data)
 4. Feature Engineering: finding useful info to make prediction
-5. Model Selection: identify the right [[ML Architecture Families|architecture]]
+5. Model Selection: choose a model family that suits the data and the task
 6. Training: train model
-7. Evaluation: using direct and clear metrics to evaluate model (such as accuracy, precision/recall, F1 for classification, MSE/RMSE) — and on the right data split, to measure [[Generalization & Model Validation|generalization]] rather than memorization
+7. Evaluation: using direct and clear metrics to evaluate model (accuracy, precision/recall, F1 for classification; MSE/RMSE for regression) — and on the right data split, to measure [[Generalization & Model Validation|generalization]] rather than memorization
 8. Deployment and monitoring
 
 ## Related pages
 - [[Generalization & Model Validation]]
-- [[ML Architecture Families]]
 - [[Neural Network]]

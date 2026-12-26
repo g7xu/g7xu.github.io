@@ -1,14 +1,14 @@
 **Summary**: Photometric stereo end-to-end: recovering surface normals and albedo from several images under known lighting (assuming a matte Lambertian surface), then **recovering the 3D surface from the normals** — normals → slopes → integration, the integrability problem, and the least-squares fix.
 
-**Last updated**: 2026-06-11
+**Last updated**: 2026-12-25
 
 ---
 
-Model we use to convert an image to 3D Model
+A brightness model for matte surfaces. Combined with several images under known lights (**photometric stereo**), it recovers 3D shape.
 ## Motivation
 
 > [!question] Why not inferencing 3D from one image?
-> The formation of an image can be contributed to by factors such as the distance from the light source, the brightness of the light source, the reflectiveness of the surface, and so on. A single pixel of one image is baked with all of this information. If we just use a single image to infer the 3D model, then the result will be random as hell.
+> The formation of an image can be contributed to by factors such as the distance from the light source, the brightness of the light source, the reflectiveness of the surface, and so on. A single pixel of one image is baked with all of this information. If we just use a single image to infer the 3D model, the answer is not determined: a dark pixel could be a dark material, or a light material tilted away from the light.
 
 > [!question] Why not inferencing 3D from multiple random images of the same object?
 > As we discussed earlier, the brightness of a pixel can depend on multiple factors. Getting an accurate 3D model is like running a controlled experiment, where you have to keep most variables fixed and only a few changeable.
@@ -17,7 +17,7 @@ Model we use to convert an image to 3D Model
 To implement this controlled experiment, we will use the Lambertian Photometric model. One key assumption of the Model is that the surface is **matte** (the surface reflect equally regardless of viewing angle).
 
 **The full assumption list** (each one keeps the "controlled experiment" controlled):
-- We can **control the lighting** — observe the object under **3 or more** light sources
+- We can **control the lighting** — observe the object under **3 or more** light sources whose directions **do not all lie in one plane**
 - Light sources are **distant, directional point lights** (each light is a single known direction $s^k$ for the whole scene)
 - Object is **small relative to its distance from the camera**
 - Object material is **Lambertian** (matte — no specular highlights)
@@ -31,11 +31,13 @@ Where:
 - $I_k(x,y)$: the brightness of coordinate $(x, y)$ (known; we measure) 
 - $ρ(x,y)$: how reflective the surface is (unknown)
 - $n̂(x,y)$: the normal direction of the surface (unknown; critical information we want)
-- $sᵏ$: the direction of light k (known; we control)
+- $sᵏ$: the direction of light k, scaled by its strength (known; we control)
+
+This holds only where the light reaches the surface. A pixel in shadow under light k measures 0, not $ρ\,n̂ · sᵏ$, so leave that light out for that pixel.
 
 
-By stacking at least 3 images with different known lighting directions, we get enough equations to solve for the unknowns - giving us the surface normals and albedo at every pixel. The more images (light directions) we provide, the more robust our solution becomes. 
-## Solving LP Model in actually application
+By stacking at least 3 images with known, non-coplanar lighting directions, we get enough equations to solve for the unknowns - giving us the surface normals and albedo at every pixel. The more images (light directions) we provide, the more robust our solution becomes. 
+## Solving the model in practice
 ### Step 1. Simplify
 Define:
 $$b(x,y) = \rho(x,y) \cdot \hat{n}(x,y)$$
@@ -61,8 +63,9 @@ We will use Least squares to find the value of b that minimizes the total error 
 
 We can solve for b with the following equation:
 $$b = (S^TS)^{-1}S^TI$$
+The inverse exists only if the light directions span 3D. If they are coplanar, the component of $b$ perpendicular to that plane never affects any image, so it cannot be recovered.
 ### Step 5. Get albedo and normal value
-- $\rho(x,y) = \|b(x,y)\|$ (we are scaling a unit vector, the length is the scaler)
+- $\rho(x,y) = \|b(x,y)\|$ (we are scaling a unit vector, the length is the scalar)
 - $\hat{n}(x,y) = \frac{b(x,y)}{\|b(x,y)\|}$ (typical way of finding the unit vector)
 ### Step 6. Repeat this for every single pixel
 

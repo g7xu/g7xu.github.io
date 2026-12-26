@@ -1,15 +1,15 @@
 **Summary**: Why and how to test — unit / integration / acceptance testing, JUnit & Mockito, the GIVEN-WHEN-THEN structure, and TDD.
 
-**Last updated**: 2026-04-06
+**Last updated**: 2026-12-25
 
 ---
 
-logic or ways to check if code logic performs as expected 
+Ways to check that code performs as expected
 
-Two Main Types:
+Three main types:
 - Unit Testing: testing of individual behaviors on different functional groups within an application (JUnit + Mockito)
 - Integration Testing: testing correct overall functionality of multiple functional groups interacting within an application
-- Accept Testing (UAT): verify the entire application including UI (Through UI)
+- User Acceptance Testing (UAT): verify the entire application including UI (Through UI)
 # Why Testing
 - Quality of Code: ensures existing logic is not broken by additional features as the application grows
 - Documentation
@@ -19,9 +19,9 @@ Two Main Types:
 ## Testing Scenarios
 - Happy Path Test: normal test cases
 - Exception Path Test Case: programs handle faulty scenarios
-- Edge Case: edge case
+- Edge Case: inputs at the boundary, such as empty, zero, null or the maximum
 ## Write deterministic test cases
-the test result should to change without a change in the code or test
+The test result should **not** change without a change in the code or test. Usual culprits: the current time, random values, test order, and network calls
 ## Test Naming Convention
 - Package: Same as the source code
 - Test Cases
@@ -33,29 +33,29 @@ the test result should to change without a change in the code or test
 - void return type
 	- Checking input
 	- Check exception
-	- delete the shit
+	- Verify the interactions with its dependencies ([[#Mockito]] `verify`)
 - private method (Through public methods)
 # JUnit Module
-- testing framework is widely used to perform unit testing on Java projects
-- making sure to differentiate the JUnit 4 and JUnit 5
+- testing framework widely used to perform unit testing on Java projects
+- do not mix JUnit 4 and JUnit 5 annotations: `@Before` in 4 is `@BeforeEach` in 5
 - Annotations
 	- @ExtendWith: allow integration with additional modules
 	- @Test: Marks a method as a test method for JUnit to execute
 	- @DisplayName: Customize test case names in the report
 	- @Disabled: Prevent execution of a test
 - life cycle annotation
-	- @BeforeAll: run before all test
+	- @BeforeAll: run once before all tests (static by default)
 	- @BeforeEach: run before each test
 	- @AfterEach: run after each test
-	- @AfterAll: run after all test
+	- @AfterAll: run once after all tests (static by default)
 ## Assertion
 - Key to validate if the output from code is expected
-- From JUnit 5, we cna use lambdas in assertion
+- From JUnit 5, we can use lambdas in assertion
 - JUnit 5 also introduced `assertAll()` that allows us to group assertions and report any failed assertions with a MultipleFailuresError
 - assertThrows: assert the Exception for the `Exception Path Test Case`
-- assertEquals: utilize the equal func of the object
-- assertSame: utilize the equal sign of the programming language
-# Sprint Testing with JUnit
+- assertEquals: compares with `equals()`
+- assertSame: compares with `==`, i.e. the same object
+# Spring Testing with JUnit
 - Dependency injection
 - when testing
 	- Controller - Make/Mock an API call to a certain endpoint
@@ -63,29 +63,26 @@ the test result should to change without a change in the code or test
 	- Repository - Test data-related operations
 - Spring Testing specific annotation
 	- @ExtendWith(SpringExtension.class)
-		- Override several methods to process Unit Testing
+		- Connects JUnit 5 to the Spring test context; `@SpringBootTest` and the slice annotations already include it
 	- @SpringBootTest
 		- It creates ApplicationContext, which holds all the beans you need in the application
 	- @AutoConfigureMockMvc
-		- Start the mock servlet
+		- Provides MockMvc, which sends requests to controllers without starting a server
 	- @WebMvcTest
-		- Only bootstrap the certain controller
+		- Loads only the web layer, usually limited to one controller; its services must be mocked
 # Mockito
-Achieving isolation which separating components to test them individually. We focus on testing one unit at a time
+Isolates components so they can be tested individually. We focus on testing one unit at a time
 
-Mockito is used to mock interface so that dummy functionality can be added to mock interface that can be used in unit testing
-- When testing the controller layer, we only want to focus on testing (fake object on real interface)
+Mockito creates fake versions of a unit's dependencies, so their behavior is set by the test
+- When testing the controller layer, mock the service: a failure then points at the controller
 
 Mockito - Basic Annotations
 - @Mock
 	- It helps to create a Mock object, where we can stub/simulate the behavior of the object
-	- It takes a Class as its parameters
 - @Spy
 	- It helps to create a Partial Mock object, where methods will be directly invoked unless those methods are stubbed
-	- It takes an Instance as its parameter
 - @InjectMocks
 	- It injects mock fields into the object that needs to be tested automatically
-	- It takes a Class as its parameter
 
 Stubbing: Configure the mock and define what to do when specific methods of the mock are called
 ```java
@@ -103,21 +100,22 @@ Testing in Repository
 - verify our queries that retrieve, insert, update, and delete data
 - call the database, but, without affecting the actual data
 - Annotations
-	- @DataJpaTest -- load only the repository
-	- @TestMethod(MethodOrder.OrderAnnotation.class) -- Specify which test cases need to run first
-	- @ActiveProfiles -- Specif another profile that needs to be used during the test
+	- @DataJpaTest -- load only the JPA layer
+	- @TestMethodOrder(MethodOrderer.OrderAnnotation.class) -- On the class, run test cases in `@Order` order
+	- @ActiveProfiles -- Specify another profile that needs to be used during the test
 	- @Order -- On the method level, define the order of test cases
 	- @Rollback  -- Spring  will roll back all data changes
 # Test Driven Development 
 ## Code Coverage
 - Code coverage is a software metric used to measure how many lines of our code are executed during automated tests
-- **JaCoco** is a good tool to check the testing code coverage
+- **JaCoCo** is a good tool to check it
+- High coverage shows the code ran, not that the results were checked
 ## Test first
 - create test case first
-- developers create codes to meet test case requirements
-- move to the next failed test case
+- write just enough code to make it pass
+- clean up the code while the tests stay green
+- move to the next failing test case
 
 ## Related pages
 - [[Spring Framework]]
 - [[Error Handling & Validation]]
-- [[Software Development Lifecycle & System Design]]
