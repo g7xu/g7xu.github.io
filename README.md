@@ -1,12 +1,20 @@
-# Personal Website
+# g7xu.dev
 
 Jason Xu's personal site: projects, writing, quotes, a coffee map, and a learning wiki. Built with Astro.
 
-**Live Site:** [g7xu.dev](https://g7xu.dev)
+**Live site:** [g7xu.dev](https://g7xu.dev)
 
-## Quick Start
+## What this site is for
 
-### Local Development
+1. **Tell people who I am.** Someone visiting should quickly learn who I am and what I care about.
+2. **Tell agents the same thing.** An AI agent or search engine that finds the site should get that information as easily as a person does. More and more of the readers will be agents.
+3. **Show my taste.** The site should look and read like me.
+
+For the first two, simpler is better. When a choice is unclear, take the simpler and clearer option; that preference is the taste.
+
+## Develop
+
+### Run locally
 
 ```bash
 # Install dependencies
@@ -18,7 +26,7 @@ npm run dev
 # Visit http://localhost:4321
 ```
 
-### Production Build
+### Build
 
 ```bash
 # Build for production (output in ./dist/)
@@ -31,7 +39,7 @@ npm run preview
 npm run clean
 ```
 
-### Quality Gates
+### Checks
 
 CI runs these before build — a locally-passing `npm run build` can still fail deploy:
 
@@ -45,7 +53,7 @@ npm run test:e2e       # playwright page smoke tests; PR checks only, needs a bu
 
 A husky pre-commit hook runs `lint-staged` (eslint + prettier on staged files).
 
-## Project Structure
+## Structure
 
 ```
 ├── src/
