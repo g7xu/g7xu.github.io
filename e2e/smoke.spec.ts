@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { quotes } from '../src/data/quotes';
 
 let failures: string[];
 
@@ -499,6 +500,23 @@ test.describe('travel map', () => {
 test('quotes fills the cloud', async ({ page }) => {
   await page.goto('/quotes/');
   await expect(page.locator('#qc-world figure').first()).toBeAttached();
+});
+
+test.describe('quotes without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every quote is readable as a list', async ({ page }) => {
+    await page.goto('/quotes/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quotes');
+    await expect(page.locator('blockquote')).toHaveCount(quotes.length);
+
+    const known = page.locator('figure', {
+      hasText: 'In me the tiger sniffs the rose.',
+    });
+    await expect(known.locator('blockquote')).toBeVisible();
+    await expect(known.locator('figcaption')).toHaveText('Siegfried Sassoon');
+    await expect(page.locator('#qc-stage')).toBeHidden();
+  });
 });
 
 test('quotes render with fallback fonts and re-pack once the real ones arrive', async ({

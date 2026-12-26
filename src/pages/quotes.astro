@@ -1,7 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { quotes } from '../data/quotes';
+import { quotes, weightOf } from '../data/quotes';
+import { langFor } from '../utils/lang';
 import '../styles/quote-cloud.css';
+
+const byWeight = [...quotes].sort((a, b) => weightOf(b) - weightOf(a));
+
+// Runs before first paint so the list never flashes ahead of the cloud. A
+// bundle that fails to load cannot undo the class itself, hence the listener.
+const CLOUD_GATE = `{
+  const root = document.documentElement;
+  root.classList.add('qc-cloud');
+  addEventListener(
+    'error',
+    (e) => {
+      if (e.target instanceof HTMLScriptElement) root.classList.remove('qc-cloud');
+    },
+    true,
+  );
+}`;
 ---
 
 <BaseLayout
@@ -23,16 +40,8 @@ import '../styles/quote-cloud.css';
     slot="head"
   />
 
-  <style is:global>
-    html,
-    body {
-      overflow: hidden;
-      height: 100%;
-    }
-    body > footer {
-      display: none;
-    }
-  </style>
+  <script is:inline slot="head" set:html={CLOUD_GATE} />
+  <h1 class="qc-title">Quotes</h1>
 
   {quotes.length === 0 ? (
     <div class="qc-empty">
@@ -43,11 +52,32 @@ import '../styles/quote-cloud.css';
     </div>
   ) : (
     <>
-      <div id="qc-stage">
+      <ol class="qc-list">
+        {byWeight.map((q) => (
+          <li>
+            <figure
+              class:list={[
+                'qc-list__quote',
+                { 'qc-list__quote--accent': weightOf(q) >= 5 },
+              ]}
+            >
+              <blockquote lang={langFor(q.text)}>
+                <p>{q.text}</p>
+              </blockquote>
+              {q.author && <figcaption>{q.author}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ol>
+
+      {/* The list is the cloud's accessible form, so the cloud stays out of the accessibility tree. */}
+      <div id="qc-stage" aria-hidden="true">
         <div id="qc-world" />
       </div>
-      <div id="qc-measure" />
-      <p class="qc-hint">Tap or hover a quote for its author</p>
+      <div id="qc-measure" aria-hidden="true" />
+      <p class="qc-hint" aria-hidden="true">
+        Tap or hover a quote for its author
+      </p>
 
       <div class="qc-zoom-ui">
         <button id="qc-zoom-in" title="Zoom in" aria-label="Zoom in">

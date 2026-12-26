@@ -5,6 +5,70 @@
   --qc-hint-height: 36px;
 }
 
+/* html.qc-cloud is set by an inline script in quotes.astro and removed if the
+   cloud cannot start. With it the page is one fixed, unscrollable stage and
+   the list is kept for assistive technology only; without it the page is the
+   list and every cloud control is gone. */
+html.qc-cloud,
+html.qc-cloud body {
+  overflow: hidden;
+  height: 100%;
+}
+html.qc-cloud body > footer {
+  display: none;
+}
+html.qc-cloud :is(.qc-title, .qc-list) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html:not(.qc-cloud) :is(#qc-stage, #qc-measure, .qc-hint, .qc-zoom-ui) {
+  display: none;
+}
+
+.qc-title,
+.qc-list {
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+.qc-title {
+  margin-block: 3rem 1rem;
+}
+.qc-list {
+  margin-block: 0 4rem;
+  list-style: none;
+}
+.qc-list li {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.qc-list__quote,
+.qc-list__quote blockquote,
+.qc-list__quote p {
+  margin: 0;
+}
+.qc-list__quote blockquote {
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+.qc-list__quote--accent blockquote {
+  color: var(--accent);
+}
+.qc-list__quote figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+.qc-list__quote figcaption::before {
+  content: '\2014\00a0';
+}
+
 /* Stage fills the window above the hint line; top is overwritten at runtime
    with the live navbar height. */
 #qc-stage {
