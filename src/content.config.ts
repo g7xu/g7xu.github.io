@@ -19,7 +19,7 @@ const blog = defineCollection({
       .object({
         name: z.string(),
       })
-      .default({ name: 'Jason Xu' }),
+      .default({ name: 'Guoxuan Xu' }),
     draft: z.boolean().default(false),
   }),
 });

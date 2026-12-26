@@ -1,9 +1,13 @@
 import avatar from '../assets/bio-photo.png';
 
 const email = 'g7xu@stanford.edu';
+const personDescription =
+  'Guoxuan (Jason) Xu is an M.S. Computer Science student at Stanford University who builds agentic systems.';
 
 export const author = {
   name: 'Guoxuan Xu',
+  /** The name he goes by in English; also how older pages and profiles refer to him. */
+  alternateName: 'Jason Xu',
   location: 'Stanford, CA',
   email,
   jobTitle: 'M.S. Computer Science Student',
@@ -31,7 +35,9 @@ export const author = {
     },
     { label: 'Email', icon: 'email', url: `mailto:${email}` },
   ],
-  siteTitle: 'Jason (Guoxuan) Xu',
-  siteDescription:
-    'Personal website of Guoxuan (Jason) Xu, M.S. Computer Science student at Stanford. Projects, notes, and a learning wiki.',
+  siteTitle: 'Guoxuan Xu',
+  /** Describes the person, for structured data. */
+  personDescription,
+  /** Describes the site, for the meta description of pages that set none. */
+  siteDescription: `${personDescription} Projects, notes, and a learning wiki.`,
 };
