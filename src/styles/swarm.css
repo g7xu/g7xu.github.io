@@ -63,6 +63,7 @@ html:not(.swarm-live) .swarm-skip {
    second time the moment it was handed back. */
 html:is(.swarm-live, .swarm-done) .navbar-inner,
 html:is(.swarm-live, .swarm-done) .sidebar-avatar,
+html:is(.swarm-live, .swarm-done) .sidebar-name,
 html:is(.swarm-live, .swarm-done) .sidebar-location,
 html:is(.swarm-live, .swarm-done) .sidebar-link,
 html:is(.swarm-live, .swarm-done) .home-hero__lead,

@@ -32,6 +32,36 @@ test.describe('home', () => {
     await expect(page.locator('.swarm-skip')).toBeHidden();
   });
 
+  test('names its owner to readers and to machines', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('swarm-seen', '1'));
+    await page.goto('/');
+    await expect(page.locator('.navbar-brand')).toHaveText('Guoxuan Xu');
+    await expect(page.locator('.navbar-brand')).toBeVisible();
+    await expect(page.locator('.sidebar-name')).toHaveText('Guoxuan Xu');
+    await expect(page.locator('.sidebar-name')).toBeVisible();
+
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((scripts) =>
+        scripts.map((script) => JSON.parse(script.textContent!)),
+      );
+    const profiles = blocks.filter((block) => block['@type'] === 'ProfilePage');
+    expect(profiles).toHaveLength(1);
+    expect(profiles[0].mainEntity.name).toBe('Guoxuan Xu');
+
+    const site = blocks.find((block) => block['@type'] === 'WebSite');
+    expect(site.author['@id']).toBe(profiles[0].mainEntity['@id']);
+  });
+
+  test('crawlers get robots.txt and the sitemap it points to', async ({
+    request,
+  }) => {
+    const robots = await request.get('/robots.txt');
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain('/sitemap-index.xml');
+    expect((await request.get('/sitemap-index.xml')).status()).toBe(200);
+  });
+
   test('a first-time visitor can skip the tour', async ({ page }) => {
     await page.goto('/');
     await page.locator('.swarm-skip').click();

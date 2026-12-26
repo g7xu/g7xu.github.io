@@ -1,4 +1,6 @@
 ---
+import { author } from '../data/author';
+
 interface NavItem {
   label: string;
   href: string;
@@ -17,8 +19,12 @@ const currentPath = Astro.url.pathname;
 
 <header class="navbar">
   <div class="navbar-inner">
-    <a href="/" class="navbar-brand">
-      Home
+    <a
+      href="/"
+      class="navbar-brand"
+      aria-current={currentPath === '/' ? 'page' : undefined}
+    >
+      {author.name}
     </a>
     <nav class="navbar-nav" aria-label="Main navigation">
       {navItems.map((item) => (

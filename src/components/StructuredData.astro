@@ -2,44 +2,55 @@
 import { author } from '../data/author';
 
 const siteUrl = Astro.site!.origin;
+// One node id for the person, so every page's markup resolves to the same entity.
+const personId = `${siteUrl}/#person`;
 
 // Every external profile in the author's link list doubles as a sameAs entry.
 const profileUrls = author.links
   .map((link) => link.url)
   .filter((url) => url.startsWith('http'));
 
-const personSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: author.name,
-  url: siteUrl,
-  image: `${siteUrl}${author.avatar.src}`,
-  description: author.siteDescription,
-  email: author.email,
-  jobTitle: author.jobTitle,
-  affiliation: {
-    '@type': 'CollegeOrUniversity',
-    name: author.affiliation,
-  },
-  alumniOf: {
-    '@type': 'CollegeOrUniversity',
-    name: author.alumniOf,
-  },
-  sameAs: profileUrls,
-};
-
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
   name: author.siteTitle,
-  url: siteUrl,
+  url: `${siteUrl}/`,
   description: author.siteDescription,
-  author: {
+  author: { '@id': personId },
+};
+
+// The full Person lives only on the homepage, the one page that is about the owner;
+// everywhere else the WebSite's author points at it by id.
+const profileSchema = Astro.url.pathname === '/' && {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: `${siteUrl}/`,
+  isPartOf: { '@id': websiteSchema['@id'] },
+  mainEntity: {
     '@type': 'Person',
+    '@id': personId,
     name: author.name,
+    alternateName: author.alternateName,
+    description: author.personDescription,
+    url: `${siteUrl}/`,
+    image: `${siteUrl}${author.avatar.src}`,
+    email: author.email,
+    jobTitle: author.jobTitle,
+    affiliation: {
+      '@type': 'CollegeOrUniversity',
+      name: author.affiliation,
+    },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: author.alumniOf,
+    },
+    sameAs: profileUrls,
   },
 };
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+{profileSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(profileSchema)} />
+)}
 <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
