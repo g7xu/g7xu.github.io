@@ -1,6 +1,6 @@
 # g7xu.dev
 
-Jason Xu's personal site: projects, writing, quotes, a coffee map, and a learning wiki. Built with Astro.
+Guoxuan Xu's personal site: projects, writing, quotes, a coffee map, and a learning wiki. Built with Astro.
 
 **Live site:** [g7xu.dev](https://g7xu.dev)
 

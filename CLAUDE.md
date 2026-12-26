@@ -97,7 +97,11 @@ category: 'Tools'
 - Keep phrases short enough for one line; the span is `inline-block` so it cannot break across lines.
 - Avoid `$` inside wiki-note spans; the wiki's math extractor claims it.
 
-**New project:** add an entry to `allProjects` in `src/data/projects.ts` (shape documented there). Images go in `src/assets/projects/` and are optimized at build time.
+**New project or app:** add an entry to `allProjects` in `src/data/projects.ts`; the types there document each field and reject an unknown category or a project with no link.
+
+- Put the screenshot in `src/assets/projects/`, about 1280×720. The build optimizes it and fails if the file is missing.
+- `spotlight` is the only section that starts open, so a project without it is hidden behind a click. Keep it to the few strongest.
+- Host the app in its own repository, not in this one. A repository with GitHub Pages turned on is served at `g7xu.dev/<repo>/`; anything that needs a server gets a subdomain such as `icu-sepsis-detect.g7xu.dev`. Don't name a repository after a page here (`blog`, `quotes`, `travel`, `learning-wiki`).
 
 **New quote:** edit `src/data/quotes.ts`. **Always ask Jason for the `weight` (1–5) before adding the entry — never pick one silently.** Weight is the only knob on a quote; its semantics are documented on the `Quote` interface.
 
